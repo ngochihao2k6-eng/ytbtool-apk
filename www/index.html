@@ -18,6 +18,7 @@
       --accent-primary: #da3633;
       --accent-primary-hover: #c92a2a;
       --accent-positive: #3fb950;
+      --accent-focus: #2f81f7;
       --radius-card: 14px;
       --radius-control: 12px;
       --space-screen: 16px;
@@ -120,7 +121,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .icon-btn:hover {
@@ -135,7 +135,7 @@
       height: 18px;
       padding: 0 4px;
       border-radius: 999px;
-      background-color: #2f81f7;
+      background-color: var(--accent-focus);
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
@@ -187,7 +187,7 @@
       text-overflow: ellipsis;
     }
 
-    /* 3. Khung hành động chính: Vào hàng chờ */
+    /* Khối thẻ chung */
     .card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -214,8 +214,13 @@
       color: var(--text-primary);
     }
 
+    .card-subtitle {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
     .info-trigger {
-      position: relative;
       width: var(--tap-min);
       height: var(--tap-min);
       margin: -10px -12px -10px 0;
@@ -251,15 +256,6 @@
       display: block;
     }
 
-    .card-subtitle {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .field-group {
       margin-bottom: 14px;
     }
@@ -284,16 +280,13 @@
       font-size: 14px;
     }
 
-    .text-input::placeholder {
-      color: #6e7781;
-    }
-
     .text-input:focus {
-      outline: 2px solid #2f81f7;
+      outline: 2px solid var(--accent-focus);
       outline-offset: 1px;
-      border-color: #2f81f7;
+      border-color: var(--accent-focus);
     }
 
+    /* Nút đỏ hành động chính (tối đa 1 nút đỏ mỗi màn hình) */
     .btn-primary-red {
       width: 100%;
       height: 48px;
@@ -310,28 +303,143 @@
       transition: background-color 0.15s ease;
     }
 
-    .btn-primary-red:hover {
+    .btn-primary-red:hover:not(:disabled) {
       background-color: var(--accent-primary-hover);
     }
 
-    .btn-secondary {
+    .btn-primary-red:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Nút phụ trên từng dòng: viền #2b3442, nền trong suốt, cao tối thiểu 44px */
+    .btn-row-secondary {
       min-height: var(--tap-min);
       padding: 0 14px;
       border-radius: var(--radius-control);
-      background-color: var(--bg-elevated);
+      background-color: transparent;
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    /* 4. Mục Kho sẵn sàng sub */
+    .btn-row-secondary:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+    }
+
+    .btn-row-secondary:disabled {
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+      background-color: transparent;
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    /* Chạy nền đa kênh: toggle switch + bánh răng + dải trạng thái */
+    .multi-bg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .multi-bg-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .switch-control {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 52px;
+      height: var(--tap-min);
+      cursor: pointer;
+    }
+
+    .switch-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      position: relative;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--text-primary);
+      transition: transform 0.18s ease;
+    }
+
+    .switch-input:checked + .switch-track {
+      background-color: var(--accent-positive);
+      border-color: var(--accent-positive);
+    }
+
+    .switch-input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent-focus);
+      outline-offset: 2px;
+    }
+
+    .bg-running-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .bg-running-strip.is-running {
+      display: flex;
+    }
+
+    .bg-running-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: var(--accent-positive);
+      flex-shrink: 0;
+    }
+
+    /* Kho sẵn sàng sub & danh sách */
     .section-header-inline {
       display: flex;
       align-items: center;
@@ -383,15 +491,27 @@
       gap: 12px;
     }
 
+    .list-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
     .list-row-title {
       font-size: 14px;
       font-weight: 600;
       color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .list-row-meta {
       font-size: 12px;
       color: var(--text-secondary);
+    }
+
+    .batch-confirm-footer {
+      margin-top: var(--space-block);
     }
 
     /* Sub-tabs trong tab Nhiệm vụ */
@@ -429,7 +549,7 @@
       display: block;
     }
 
-    /* Drawer / Modal thông báo từ icon chuông */
+    /* Bottom sheet (Thông báo & Cấu hình chạy nền đa kênh) */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -447,7 +567,7 @@
     .sheet-panel {
       width: 100%;
       max-width: 480px;
-      max-height: 75vh;
+      max-height: 78vh;
       overflow-y: auto;
       background-color: var(--bg-surface);
       border-top: 1px solid var(--border-subtle);
@@ -496,18 +616,6 @@
       color: #79c0ff;
       font-weight: 600;
     }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
   </style>
 </head>
 <body>
@@ -545,7 +653,6 @@
   <main class="app-shell" style="padding-top: 0;">
     <!-- TAB 1: TRANG CHỦ -->
     <section id="view-home" class="tab-panel is-active" aria-label="Trang chủ">
-      <!-- 2. Dải thống kê 3 ô ngang hàng -->
       <div class="stats-grid" aria-label="Thống kê">
         <div class="stat-card">
           <span id="statSubbedCount" class="stat-value">5</span>
@@ -561,7 +668,6 @@
         </div>
       </div>
 
-      <!-- 3. Khung hành động chính "Vào hàng chờ" -->
       <div class="card section-block">
         <div class="card-header-row">
           <h2 class="card-title">Vào hàng chờ</h2>
@@ -605,7 +711,6 @@
         </form>
       </div>
 
-      <!-- 4. Mục "Kho sẵn sàng sub" -->
       <section aria-labelledby="homeReadyHeading">
         <div class="section-header-inline">
           <h2 id="homeReadyHeading" class="card-title">Kho sẵn sàng sub</h2>
@@ -619,32 +724,77 @@
       </section>
     </section>
 
-    <!-- TAB 2: KHO SUB (Gộp Kho sẵn sàng sub + Chạy nền đa kênh) -->
+    <!-- TAB 2: KHO SUB -->
     <section id="view-pool" class="tab-panel" aria-label="Kho Sub">
+      <!-- Chạy nền đa kênh đặt phía trên danh sách -->
       <div class="card section-block">
+        <div class="multi-bg-bar">
+          <div>
+            <h2 class="card-title">Chạy nền đa kênh</h2>
+            <p class="card-subtitle" style="margin-bottom: 0;">Tự động duy trì luồng xem các kênh trong kho.</p>
+          </div>
+
+          <div class="multi-bg-controls">
+            <label class="switch-control" aria-label="Bật hoặc tắt chạy nền đa kênh">
+              <input
+                id="multiBgToggle"
+                type="checkbox"
+                class="switch-input"
+                onchange="handleToggleMultiBackground(this.checked)"
+              />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+
+            <button
+              id="openMultiBgConfigBtn"
+              type="button"
+              class="icon-btn"
+              aria-label="Cấu hình chạy nền đa kênh"
+              onclick="openMultiBgConfigSheet()"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="multiBgRunningStrip" class="bg-running-strip" role="status" aria-live="polite">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            <span class="bg-running-dot" aria-hidden="true"></span>
+            <span id="multiBgStatusText">Đang chạy nền · 0/0 kênh</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Danh sách Kho sẵn sàng sub -->
+      <section aria-labelledby="poolReadyHeading">
         <div class="section-header-inline">
-          <h2 class="card-title">Kho sẵn sàng sub</h2>
+          <h2 id="poolReadyHeading" class="card-title">Kho sẵn sàng sub</h2>
           <span id="poolReadyTotal" class="list-row-meta">0 kênh</span>
         </div>
+
         <div id="poolReadyList" class="compact-list"></div>
         <div id="poolReadyEmpty" class="empty-state-dashed">
           Chưa có kênh nào đủ 30 giây xem.
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-header-row">
-          <h2 class="card-title">Chạy nền đa kênh</h2>
+        <!-- Nút đỏ duy nhất của tab Kho Sub đặt cuối danh sách khi có kênh -->
+        <div id="poolBatchConfirmWrap" class="batch-confirm-footer" style="display: none;">
+          <button
+            id="poolBatchConfirmBtn"
+            type="button"
+            class="btn-primary-red"
+            onclick="handleConfirmFocusedSub()"
+          >
+            Xác nhận tập trung
+          </button>
         </div>
-        <p class="card-subtitle">Quản lý phiên xem chạy nền các kênh đã đủ điều kiện.</p>
-        <div id="multiBgList" class="compact-list"></div>
-        <div id="multiBgEmpty" class="empty-state-dashed">
-          Chưa có kênh nào đang chạy nền.
-        </div>
-      </div>
+      </section>
     </section>
 
-    <!-- TAB 3: NHIỆM VỤ (Gộp 2 tab con) -->
+    <!-- TAB 3: NHIỆM VỤ -->
     <section id="view-tasks" class="tab-panel" aria-label="Nhiệm vụ">
       <div class="subtabs" role="tablist" aria-label="Phân loại nhiệm vụ">
         <button
@@ -686,25 +836,25 @@
       </div>
     </section>
 
-    <!-- TAB 4: TÀI KHOẢN (Thông tin gói, email, đăng xuất) -->
+    <!-- TAB 4: TÀI KHOẢN (Không chứa điều khiển chạy nền đa kênh) -->
     <section id="view-account" class="tab-panel" aria-label="Tài khoản">
       <div class="card section-block">
         <h2 class="card-title" style="margin-bottom: 12px;">Thông tin tài khoản</h2>
         <div class="compact-list">
           <div class="list-row">
-            <div>
+            <div class="list-row-info">
               <div class="list-row-meta">Tên hiển thị</div>
               <div id="accountUsername" class="list-row-title">member01</div>
             </div>
           </div>
           <div class="list-row">
-            <div>
+            <div class="list-row-info">
               <div class="list-row-meta">Email</div>
               <div id="accountEmail" class="list-row-title">Chưa cập nhật email</div>
             </div>
           </div>
           <div class="list-row">
-            <div>
+            <div class="list-row-info">
               <div class="list-row-meta">Gói hiện tại</div>
               <div id="accountPlanDetail" class="list-row-title">Gói 5 kênh</div>
             </div>
@@ -712,8 +862,8 @@
         </div>
       </div>
 
-      <button type="button" class="btn-secondary" style="width: 100%;" onclick="handleLogout()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button type="button" class="btn-row-secondary" style="width: 100%;" onclick="handleLogout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 8px;">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
@@ -723,8 +873,51 @@
     </section>
   </main>
 
-  <!-- Sheet thông báo mở từ icon chuông -->
-  <div id="notificationsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="notificationsSheetTitle" onclick="handleBackdropClick(event)">
+  <!-- Bottom sheet cấu hình chạy nền đa kênh -->
+  <div id="multiBgConfigSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="multiBgConfigTitle" onclick="handleSheetBackdrop(event, 'multiBgConfigSheet')">
+    <div class="sheet-panel">
+      <div class="section-header-inline">
+        <h2 id="multiBgConfigTitle" class="card-title">Cấu hình chạy nền đa kênh</h2>
+        <button type="button" class="icon-btn" aria-label="Đóng cấu hình chạy nền" onclick="closeMultiBgConfigSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="multiBgConfigForm" onsubmit="handleSaveMultiBgConfig(event)">
+        <div class="field-group">
+          <label for="maxConcurrentChannelsInput" class="field-label">Số kênh chạy song song tối đa</label>
+          <input
+            id="maxConcurrentChannelsInput"
+            name="maxConcurrentChannels"
+            type="number"
+            min="1"
+            max="20"
+            class="text-input"
+            value="3"
+          />
+        </div>
+        <div class="field-group">
+          <label for="watchDurationSecInput" class="field-label">Thời gian đếm ngược mỗi lượt (giây)</label>
+          <input
+            id="watchDurationSecInput"
+            name="watchDurationSec"
+            type="number"
+            min="10"
+            max="600"
+            class="text-input"
+            value="30"
+          />
+        </div>
+        <button type="submit" class="btn-row-secondary" style="width: 100%;">Lưu cấu hình</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom sheet thông báo mở từ icon chuông -->
+  <div id="notificationsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="notificationsSheetTitle" onclick="handleSheetBackdrop(event, 'notificationsSheet')">
     <div class="sheet-panel">
       <div class="section-header-inline">
         <h2 id="notificationsSheetTitle" class="card-title">Thông báo</h2>
@@ -784,7 +977,6 @@
   </nav>
 
   <script>
-    // Giữ khung state chuẩn; nếu file gốc đã có biến/hàm tương ứng, nối trực tiếp vào renderUI()
     const appState = window.appState || {
       user: {
         username: "member01",
@@ -797,10 +989,16 @@
         subbedBack: 0,
         ready: 0
       },
+      multiBackground: {
+        enabled: false,
+        activeCount: 0,
+        totalCount: 0,
+        maxConcurrentChannels: 3,
+        watchDurationSec: 30
+      },
       unreadNotifications: 3,
       notifications: [],
       readyChannels: [],
-      backgroundChannels: [],
       allTasks: [],
       progressTasks: []
     };
@@ -836,23 +1034,66 @@
       document.getElementById("subpanelProgressTasks")?.classList.toggle("is-active", !isAll);
     }
 
+    function openSheetById(sheetId) {
+      document.getElementById(sheetId)?.classList.add("is-open");
+    }
+
+    function closeSheetById(sheetId) {
+      document.getElementById(sheetId)?.classList.remove("is-open");
+    }
+
+    function handleSheetBackdrop(event, sheetId) {
+      if (event.target && event.target.id === sheetId) {
+        closeSheetById(sheetId);
+      }
+    }
+
     function openNotificationsSheet() {
-      const sheet = document.getElementById("notificationsSheet");
-      if (!sheet) return;
-      sheet.classList.add("is-open");
+      openSheetById("notificationsSheet");
       if (typeof window.onOpenNotifications === "function") {
         window.onOpenNotifications();
       }
     }
 
     function closeNotificationsSheet() {
-      document.getElementById("notificationsSheet")?.classList.remove("is-open");
+      closeSheetById("notificationsSheet");
     }
 
-    function handleBackdropClick(event) {
-      if (event.target && event.target.id === "notificationsSheet") {
-        closeNotificationsSheet();
+    function openMultiBgConfigSheet() {
+      const cfg = appState.multiBackground || {};
+      const maxEl = document.getElementById("maxConcurrentChannelsInput");
+      const durEl = document.getElementById("watchDurationSecInput");
+      if (maxEl && cfg.maxConcurrentChannels != null) maxEl.value = cfg.maxConcurrentChannels;
+      if (durEl && cfg.watchDurationSec != null) durEl.value = cfg.watchDurationSec;
+      openSheetById("multiBgConfigSheet");
+    }
+
+    function closeMultiBgConfigSheet() {
+      closeSheetById("multiBgConfigSheet");
+    }
+
+    function handleToggleMultiBackground(enabled) {
+      appState.multiBackground = Object.assign({}, appState.multiBackground, { enabled: Boolean(enabled) });
+      if (typeof window.toggleMultiBackground === "function") {
+        window.toggleMultiBackground(Boolean(enabled));
       }
+      renderUI(appState);
+    }
+
+    function handleSaveMultiBgConfig(event) {
+      event.preventDefault();
+      const maxVal = Number(document.getElementById("maxConcurrentChannelsInput")?.value || 3);
+      const durVal = Number(document.getElementById("watchDurationSecInput")?.value || 30);
+      const nextCfg = {
+        maxConcurrentChannels: Math.max(1, maxVal),
+        watchDurationSec: Math.max(10, durVal)
+      };
+      appState.multiBackground = Object.assign({}, appState.multiBackground, nextCfg);
+      if (typeof window.saveMultiBackgroundConfig === "function") {
+        window.saveMultiBackgroundConfig(nextCfg);
+      }
+      closeMultiBgConfigSheet();
+      renderUI(appState);
     }
 
     function handleViewAllReady(event) {
@@ -871,10 +1112,59 @@
       if (input) input.value = "";
     }
 
+    function handleRowActionClick(itemId, index) {
+      if (typeof window.handleChannelAction === "function") {
+        window.handleChannelAction(itemId, index);
+      } else if (typeof window.startChannelCountdown === "function") {
+        window.startChannelCountdown(itemId, index);
+      }
+    }
+
+    function handleConfirmFocusedSub() {
+      if (typeof window.confirmFocusedSubscriptions === "function") {
+        window.confirmFocusedSubscriptions();
+      } else if (typeof window.batchConfirmSub === "function") {
+        window.batchConfirmSub();
+      }
+    }
+
     function handleLogout() {
       if (typeof window.logoutUser === "function") {
         window.logoutUser();
       }
+    }
+
+    function formatCountdownLabel(sec) {
+      const safe = Math.max(0, Math.ceil(Number(sec || 0)));
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      return mins > 0 ? `${mins}:${String(rem).padStart(2, "0")}` : `${rem}s`;
+    }
+
+    function renderChannelRow(item, index) {
+      const remaining = Number(item.remainingSeconds ?? item.countdown ?? 0);
+      const isCounting = Boolean(item.isCountingDown || remaining > 0);
+      const actionText = isCounting
+        ? `Đang đếm (${formatCountdownLabel(remaining)})`
+        : (item.actionLabel || "Bắt đầu");
+      const itemKey = item.id ?? item.channelId ?? item.url ?? index;
+
+      return `
+        <div class="list-row">
+          <div class="list-row-info">
+            <div class="list-row-title">${item.title || item.name || "Kênh YouTube"}</div>
+            <div class="list-row-meta">${item.meta || item.status || ""}</div>
+          </div>
+          <button
+            type="button"
+            class="btn-row-secondary"
+            ${isCounting ? "disabled aria-disabled=\"true\"" : ""}
+            onclick="handleRowActionClick('${String(itemKey).replace(/'/g, "\\'")}', ${index})"
+          >
+            ${actionText}
+          </button>
+        </div>
+      `;
     }
 
     function renderRows(containerId, emptyId, items, formatter) {
@@ -896,26 +1186,20 @@
       const s = nextState || appState;
       const user = s.user || {};
       const stats = s.stats || {};
-
-      const nameEl = document.getElementById("headerUsername");
-      const planEl = document.getElementById("headerPlanText");
-      const accNameEl = document.getElementById("accountUsername");
-      const accEmailEl = document.getElementById("accountEmail");
-      const accPlanEl = document.getElementById("accountPlanDetail");
-      const badgeEl = document.getElementById("notificationBadge");
-      const avatarImg = document.getElementById("userAvatarImg");
-      const avatarFallback = document.getElementById("userAvatarFallback");
+      const multiBg = s.multiBackground || {};
 
       const displayName = user.username || "member01";
       const planChannels = typeof user.planChannels === "number" ? user.planChannels : 5;
       const planLabel = user.planLabel || `Gói ${planChannels} kênh`;
 
-      if (nameEl) nameEl.textContent = displayName;
-      if (planEl) planEl.textContent = planLabel;
-      if (accNameEl) accNameEl.textContent = displayName;
-      if (accEmailEl) accEmailEl.textContent = user.email || "Chưa cập nhật email";
-      if (accPlanEl) accPlanEl.textContent = planLabel;
+      document.getElementById("headerUsername").textContent = displayName;
+      document.getElementById("headerPlanText").textContent = planLabel;
+      document.getElementById("accountUsername").textContent = displayName;
+      document.getElementById("accountEmail").textContent = user.email || "Chưa cập nhật email";
+      document.getElementById("accountPlanDetail").textContent = planLabel;
 
+      const avatarImg = document.getElementById("userAvatarImg");
+      const avatarFallback = document.getElementById("userAvatarFallback");
       if (avatarImg && avatarFallback) {
         if (user.avatarUrl) {
           avatarImg.src = user.avatarUrl;
@@ -927,6 +1211,7 @@
         }
       }
 
+      const badgeEl = document.getElementById("notificationBadge");
       if (badgeEl) {
         const count = Number(s.unreadNotifications || 0);
         badgeEl.textContent = String(count);
@@ -938,24 +1223,41 @@
       document.getElementById("statReadyCount").textContent = String(stats.ready ?? 0);
 
       const readyList = s.readyChannels || [];
-      const poolTotalEl = document.getElementById("poolReadyTotal");
-      if (poolTotalEl) poolTotalEl.textContent = `${readyList.length} kênh`;
+      document.getElementById("poolReadyTotal").textContent = `${readyList.length} kênh`;
 
-      const defaultRowRenderer = (item) => `
+      // Trạng thái Chạy nền đa kênh
+      const isBgRunning = Boolean(multiBg.enabled);
+      const toggleEl = document.getElementById("multiBgToggle");
+      const stripEl = document.getElementById("multiBgRunningStrip");
+      const statusTextEl = document.getElementById("multiBgStatusText");
+      if (toggleEl) toggleEl.checked = isBgRunning;
+      if (stripEl) stripEl.classList.toggle("is-running", isBgRunning);
+      if (statusTextEl) {
+        const activeX = Number(multiBg.activeCount ?? (isBgRunning ? Math.min(readyList.length, multiBg.maxConcurrentChannels || 1) : 0));
+        const totalY = Number(multiBg.totalCount ?? readyList.length);
+        statusTextEl.textContent = `Đang chạy nền · ${activeX}/${totalY} kênh`;
+      }
+
+      // Nút đỏ xác nhận tập trung đặt cuối danh sách tab Kho Sub
+      const batchWrap = document.getElementById("poolBatchConfirmWrap");
+      if (batchWrap) {
+        batchWrap.style.display = readyList.length > 0 ? "block" : "none";
+      }
+
+      renderRows("homeReadyList", "homeReadyEmpty", readyList.slice(0, 3), renderChannelRow);
+      renderRows("poolReadyList", "poolReadyEmpty", readyList, renderChannelRow);
+      renderRows("allTasksList", "allTasksEmpty", s.allTasks || [], renderChannelRow);
+      renderRows("progressTasksList", "progressTasksEmpty", s.progressTasks || [], renderChannelRow);
+
+      const notifRenderer = (item) => `
         <div class="list-row">
-          <div>
-            <div class="list-row-title">${item.title || item.name || "Kênh YouTube"}</div>
-            <div class="list-row-meta">${item.meta || item.status || ""}</div>
+          <div class="list-row-info">
+            <div class="list-row-title">${item.title || "Thông báo"}</div>
+            <div class="list-row-meta">${item.meta || item.message || ""}</div>
           </div>
         </div>
       `;
-
-      renderRows("homeReadyList", "homeReadyEmpty", readyList.slice(0, 3), defaultRowRenderer);
-      renderRows("poolReadyList", "poolReadyEmpty", readyList, defaultRowRenderer);
-      renderRows("multiBgList", "multiBgEmpty", s.backgroundChannels || [], defaultRowRenderer);
-      renderRows("allTasksList", "allTasksEmpty", s.allTasks || [], defaultRowRenderer);
-      renderRows("progressTasksList", "progressTasksEmpty", s.progressTasks || [], defaultRowRenderer);
-      renderRows("notificationsList", "notificationsEmpty", s.notifications || [], defaultRowRenderer);
+      renderRows("notificationsList", "notificationsEmpty", s.notifications || [], notifRenderer);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
