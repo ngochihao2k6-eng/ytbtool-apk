@@ -52,7 +52,6 @@
       padding: 12px var(--space-screen) var(--space-block);
     }
 
-    /* 1. Header gọn 1 dòng */
     .app-header {
       display: flex;
       align-items: center;
@@ -147,7 +146,6 @@
       display: none;
     }
 
-    /* 2. Dải thống kê 3 cột ngang hàng */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -187,7 +185,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Khối thẻ chung */
     .card {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -286,7 +283,6 @@
       border-color: var(--accent-focus);
     }
 
-    /* Nút đỏ hành động chính (tối đa 1 nút đỏ mỗi màn hình) */
     .btn-primary-red {
       width: 100%;
       height: 48px;
@@ -312,7 +308,6 @@
       cursor: not-allowed;
     }
 
-    /* Nút phụ trên từng dòng: viền #2b3442, nền trong suốt, cao tối thiểu 44px */
     .btn-row-secondary {
       min-height: var(--tap-min);
       padding: 0 14px;
@@ -343,7 +338,6 @@
       cursor: not-allowed;
     }
 
-    /* Chạy nền đa kênh: toggle switch + bánh răng + dải trạng thái */
     .multi-bg-bar {
       display: flex;
       align-items: center;
@@ -439,7 +433,6 @@
       flex-shrink: 0;
     }
 
-    /* Kho sẵn sàng sub & danh sách */
     .section-header-inline {
       display: flex;
       align-items: center;
@@ -514,7 +507,6 @@
       margin-top: var(--space-block);
     }
 
-    /* Sub-tabs trong tab Nhiệm vụ */
     .subtabs {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -549,7 +541,6 @@
       display: block;
     }
 
-    /* Bottom sheet (Thông báo & Cấu hình chạy nền đa kênh) */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -575,7 +566,6 @@
       padding: 16px var(--space-screen) 28px;
     }
 
-    /* 5. Bottom navigation cố định 4 tab */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -616,10 +606,24 @@
       color: #79c0ff;
       font-weight: 600;
     }
+
+    .status-toast {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-toast.is-visible {
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <!-- 1. Header gọn 1 dòng -->
   <header class="app-header app-shell" style="padding-bottom: 0;">
     <div class="user-summary">
       <div class="avatar-circle" aria-hidden="true">
@@ -726,7 +730,6 @@
 
     <!-- TAB 2: KHO SUB -->
     <section id="view-pool" class="tab-panel" aria-label="Kho Sub">
-      <!-- Chạy nền đa kênh đặt phía trên danh sách -->
       <div class="card section-block">
         <div class="multi-bg-bar">
           <div>
@@ -754,7 +757,7 @@
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
             </button>
           </div>
@@ -768,7 +771,6 @@
         </div>
       </div>
 
-      <!-- Danh sách Kho sẵn sàng sub -->
       <section aria-labelledby="poolReadyHeading">
         <div class="section-header-inline">
           <h2 id="poolReadyHeading" class="card-title">Kho sẵn sàng sub</h2>
@@ -780,7 +782,6 @@
           Chưa có kênh nào đủ 30 giây xem.
         </div>
 
-        <!-- Nút đỏ duy nhất của tab Kho Sub đặt cuối danh sách khi có kênh -->
         <div id="poolBatchConfirmWrap" class="batch-confirm-footer" style="display: none;">
           <button
             id="poolBatchConfirmBtn"
@@ -836,7 +837,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: TÀI KHOẢN (Không chứa điều khiển chạy nền đa kênh) -->
+    <!-- TAB 4: TÀI KHOẢN -->
     <section id="view-account" class="tab-panel" aria-label="Tài khoản">
       <div class="card section-block">
         <h2 class="card-title" style="margin-bottom: 12px;">Thông tin tài khoản</h2>
@@ -868,12 +869,13 @@
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
-        <span>Đăng xuất</span>
+        <span id="logoutBtnLabel">Đăng xuất</span>
       </button>
+
+      <div id="accountActionFeedback" class="status-toast" role="status" aria-live="polite"></div>
     </section>
   </main>
 
-  <!-- Bottom sheet cấu hình chạy nền đa kênh -->
   <div id="multiBgConfigSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="multiBgConfigTitle" onclick="handleSheetBackdrop(event, 'multiBgConfigSheet')">
     <div class="sheet-panel">
       <div class="section-header-inline">
@@ -916,7 +918,6 @@
     </div>
   </div>
 
-  <!-- Bottom sheet thông báo mở từ icon chuông -->
   <div id="notificationsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="notificationsSheetTitle" onclick="handleSheetBackdrop(event, 'notificationsSheet')">
     <div class="sheet-panel">
       <div class="section-header-inline">
@@ -935,7 +936,6 @@
     </div>
   </div>
 
-  <!-- 5. Bottom navigation cố định 4 tab -->
   <nav class="bottom-nav" aria-label="Điều hướng chính">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-item" data-nav="home" aria-current="page" onclick="switchMainTab('home')">
@@ -982,7 +982,8 @@
         username: "member01",
         email: "",
         planChannels: 5,
-        avatarUrl: ""
+        avatarUrl: "",
+        loggedIn: true
       },
       stats: {
         subbed: 5,
@@ -1002,6 +1003,13 @@
       allTasks: [],
       progressTasks: []
     };
+
+    function setAccountFeedback(msg) {
+      const box = document.getElementById("accountActionFeedback");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("is-visible");
+    }
 
     function toggleQueueInfo() {
       const btn = document.querySelector(".info-trigger");
@@ -1132,6 +1140,23 @@
       if (typeof window.logoutUser === "function") {
         window.logoutUser();
       }
+      try {
+        localStorage.removeItem("ytb_google_user");
+        localStorage.removeItem("ytb_session");
+        localStorage.removeItem("auth_token");
+      } catch (_) {}
+      const currentlyLoggedIn = appState.user?.loggedIn !== false;
+      appState.user = Object.assign({}, appState.user, {
+        loggedIn: !currentlyLoggedIn,
+        username: !currentlyLoggedIn ? "member01" : "Chưa đăng nhập",
+        email: !currentlyLoggedIn ? (appState.user?.email || "") : ""
+      });
+      renderUI(appState);
+      setAccountFeedback(
+        appState.user.loggedIn
+          ? "Đã đăng nhập lại phiên làm việc."
+          : "Đã đăng xuất phiên hiện tại trên thiết bị."
+      );
     }
 
     function formatCountdownLabel(sec) {
@@ -1198,6 +1223,11 @@
       document.getElementById("accountEmail").textContent = user.email || "Chưa cập nhật email";
       document.getElementById("accountPlanDetail").textContent = planLabel;
 
+      const logoutLabel = document.getElementById("logoutBtnLabel");
+      if (logoutLabel) {
+        logoutLabel.textContent = user.loggedIn === false ? "Đăng nhập lại" : "Đăng xuất";
+      }
+
       const avatarImg = document.getElementById("userAvatarImg");
       const avatarFallback = document.getElementById("userAvatarFallback");
       if (avatarImg && avatarFallback) {
@@ -1225,7 +1255,6 @@
       const readyList = s.readyChannels || [];
       document.getElementById("poolReadyTotal").textContent = `${readyList.length} kênh`;
 
-      // Trạng thái Chạy nền đa kênh
       const isBgRunning = Boolean(multiBg.enabled);
       const toggleEl = document.getElementById("multiBgToggle");
       const stripEl = document.getElementById("multiBgRunningStrip");
@@ -1238,7 +1267,6 @@
         statusTextEl.textContent = `Đang chạy nền · ${activeX}/${totalY} kênh`;
       }
 
-      // Nút đỏ xác nhận tập trung đặt cuối danh sách tab Kho Sub
       const batchWrap = document.getElementById("poolBatchConfirmWrap");
       if (batchWrap) {
         batchWrap.style.display = readyList.length > 0 ? "block" : "none";
