@@ -3,504 +3,964 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YtbTool Community</title>
+  <title>YtbTool Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --primary: #3b82f6;
-      --success: #22c55e;
-      --warn: #f59e0b;
-      --border: rgba(255,255,255,0.08);
+      --bg-canvas: #0d1117;
+      --bg-surface: #161b22;
+      --bg-elevated: #1c222b;
+      --border-subtle: #2b3442;
+      --text-primary: #e6edf3;
+      --text-secondary: #9aa4b2;
+      --accent-primary: #da3633;
+      --accent-primary-hover: #c92a2a;
+      --accent-positive: #3fb950;
+      --radius-card: 14px;
+      --radius-control: 12px;
+      --space-screen: 16px;
+      --space-block: 20px;
+      --tap-min: 44px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(59,130,246,0.18); color: #93c5fd; }
-    .badge.free { background: rgba(34,197,94,0.18); color: #86efac; }
-    .badge.paid { background: rgba(245,158,11,0.18); color: #fcd34d; }
 
-    /* Mini background/notification preview bar */
-    .bg-notif-preview {
-      margin: 12px 16px 0;
-      background: linear-gradient(135deg, #1d4ed8, #0f172a);
-      border: 1px solid rgba(147, 197, 253, 0.35);
-      border-radius: 14px; padding: 12px 14px;
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: 84px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px var(--space-screen) var(--space-block);
+    }
+
+    /* 1. Header gọn 1 dòng */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      margin-bottom: var(--space-block);
+    }
+
+    .user-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .user-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-plan {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: var(--tap-min);
+      height: var(--tap-min);
+      min-width: var(--tap-min);
+      min-height: var(--tap-min);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-elevated);
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background-color: #2f81f7;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .notif-badge[data-empty="true"] {
       display: none;
     }
-    .bg-notif-preview.active { display: block; }
-    .notif-top { display: flex; justify-content: space-between; font-size: 11px; color: #bfdbfe; margin-bottom: 4px; }
-    .notif-channel { font-weight: 700; font-size: 14px; }
-    .notif-timer { font-size: 13px; color: #fef08a; margin-top: 4px; }
 
-    main { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
+    /* 2. Dải thống kê 3 cột ngang hàng */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: var(--space-block);
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 14px 12px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .stat-value--positive {
+      color: var(--accent-positive);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3. Khung hành động chính: Vào hàng chờ */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
-    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
-    input, select {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 13px; flex: 1; min-width: 150px;
-    }
-    button {
-      border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px;
-      font-weight: 600; cursor: pointer; color: #fff; background: var(--primary);
-    }
-    button.secondary { background: #334155; }
-    button.danger { background: #dc2626; }
-    button.success { background: #16a34a; }
-    button.warn { background: #d97706; }
-
-    .task-item {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-top: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .profile-menu-btn {
-      width: 100%; justify-content: space-between; display: flex; align-items: center;
-      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
-      padding: 12px 14px; border-radius: 12px; margin-top: 8px; text-align: left;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
     }
 
-    /* Modal for Google Consent */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
+    .section-block {
+      margin-bottom: var(--space-block);
     }
 
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px;
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
     }
-    .nav-btn {
-      background: transparent; color: var(--muted); display: flex; flex-direction: column;
-      align-items: center; gap: 3px; padding: 6px; font-size: 12px; border-radius: 10px;
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
-    .nav-btn.active { background: rgba(59,130,246,0.16); color: #93c5fd; }
-    .hidden { display: none !important; }
+
+    .info-trigger {
+      position: relative;
+      width: var(--tap-min);
+      height: var(--tap-min);
+      margin: -10px -12px -10px 0;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 999px;
+    }
+
+    .info-trigger:hover,
+    .info-trigger:focus-visible {
+      color: var(--text-primary);
+      background-color: var(--bg-elevated);
+      outline: none;
+    }
+
+    .info-popover {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    .info-popover.is-open {
+      display: block;
+    }
+
+    .card-subtitle {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: var(--tap-min);
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .text-input::placeholder {
+      color: #6e7781;
+    }
+
+    .text-input:focus {
+      outline: 2px solid #2f81f7;
+      outline-offset: 1px;
+      border-color: #2f81f7;
+    }
+
+    .btn-primary-red {
+      width: 100%;
+      height: 48px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: var(--radius-control);
+      background-color: var(--accent-primary);
+      border: 1px solid var(--accent-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary-red:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      min-height: var(--tap-min);
+      padding: 0 14px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* 4. Mục Kho sẵn sàng sub */
+    .section-header-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .link-action {
+      min-height: var(--tap-min);
+      display: inline-flex;
+      align-items: center;
+      color: #79c0ff;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0 4px;
+    }
+
+    .empty-state-dashed {
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13px;
+      background-color: rgba(22, 27, 34, 0.5);
+    }
+
+    .compact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-row {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      min-height: var(--tap-min);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .list-row-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .list-row-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Sub-tabs trong tab Nhiệm vụ */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: var(--space-block);
+    }
+
+    .subtab-btn {
+      min-height: var(--tap-min);
+      padding: 0 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtab-btn[aria-selected="true"] {
+      background-color: var(--bg-elevated);
+      border-color: #58a6ff;
+      color: var(--text-primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+    }
+
+    /* Drawer / Modal thông báo từ icon chuông */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(1, 4, 9, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .sheet-backdrop.is-open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 75vh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 16px 16px 0 0;
+      padding: 16px var(--space-screen) 28px;
+    }
+
+    /* 5. Bottom navigation cố định 4 tab */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 4px 8px;
+    }
+
+    .nav-item {
+      min-height: 52px;
+      padding: 4px 4px;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-control);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-item[aria-current="page"] {
+      color: #79c0ff;
+      font-weight: 600;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span>YtbTool Community</span>
-      <span id="bgStatusBadge" class="badge free">Chạy nền: Free toàn server</span>
+  <!-- 1. Header gọn 1 dòng -->
+  <header class="app-header app-shell" style="padding-bottom: 0;">
+    <div class="user-summary">
+      <div class="avatar-circle" aria-hidden="true">
+        <img id="userAvatarImg" alt="" style="display:none;width:100%;height:100%;object-fit:cover;" />
+        <svg id="userAvatarFallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 0 0-16 0" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      </div>
+      <div class="user-meta">
+        <span id="headerUsername" class="user-name">member01</span>
+        <span id="headerPlanText" class="user-plan">Gói 5 kênh</span>
+      </div>
     </div>
-    <button class="secondary" onclick="switchTab('profile')">Hồ sơ</button>
+
+    <button
+      id="openNotificationsBtn"
+      type="button"
+      class="icon-btn"
+      aria-label="Thông báo"
+      onclick="openNotificationsSheet()"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+      </svg>
+      <span id="notificationBadge" class="notif-badge" data-empty="true">0</span>
+    </button>
   </header>
 
-  <!-- Ô hiển thị trạng thái chạy nền & đếm ngược khi xem video -->
-  <div id="bgNotifBar" class="bg-notif-preview">
-    <div class="notif-top">
-      <span>THÔNG BÁO CHẠY NỀN • ĐANG TREO KÊNH</span>
-      <span id="notifStateText">Đang xem</span>
-    </div>
-    <div class="notif-channel" id="notifChannelName">Chưa có kênh đang chạy</div>
-    <div class="notif-timer" id="notifCountdown">Thời gian còn lại: --:--</div>
-  </div>
+  <main class="app-shell" style="padding-top: 0;">
+    <!-- TAB 1: TRANG CHỦ -->
+    <section id="view-home" class="tab-panel is-active" aria-label="Trang chủ">
+      <!-- 2. Dải thống kê 3 ô ngang hàng -->
+      <div class="stats-grid" aria-label="Thống kê">
+        <div class="stat-card">
+          <span id="statSubbedCount" class="stat-value">5</span>
+          <span class="stat-label">Đã sub</span>
+        </div>
+        <div class="stat-card">
+          <span id="statSubbedBackCount" class="stat-value stat-value--positive">0</span>
+          <span class="stat-label">Được sub lại</span>
+        </div>
+        <div class="stat-card">
+          <span id="statReadyCount" class="stat-value">0</span>
+          <span class="stat-label">Sẵn sàng</span>
+        </div>
+      </div>
 
-  <main>
-    <!-- TAB 1: KHO SẴN SÀNG SUB & NHIỆM VỤ -->
-    <section id="tab-tasks">
-      <div class="card">
-        <div class="card-title">Kho Sẵn Sàng Sub</div>
-        <div class="muted">Các kênh đã đăng ký sẽ tự động loại bỏ khỏi danh sách nhiệm vụ để không hiện lại.</div>
-        <div class="row">
-          <input id="newChannelName" placeholder="Tên kênh YouTube (vd: Kênh Học Tiếng Anh)" />
-          <input id="newChannelId" placeholder="ID hoặc @handle kênh (vd: @hocanh123)" />
-          <button onclick="addTask()">+ Thêm vào kho</button>
+      <!-- 3. Khung hành động chính "Vào hàng chờ" -->
+      <div class="card section-block">
+        <div class="card-header-row">
+          <h2 class="card-title">Vào hàng chờ</h2>
+          <button
+            type="button"
+            class="info-trigger"
+            aria-label="Thông tin thêm về hàng chờ và thời gian xem"
+            aria-expanded="false"
+            aria-controls="queueInfoPopover"
+            onclick="toggleQueueInfo()"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+          </button>
         </div>
-        <div class="row">
-          <button class="secondary" onclick="scanAndCompareSubs()">Quét &amp; đối chiếu kênh đã sub</button>
-          <span id="scanResultText" class="muted"></span>
+
+        <p class="card-subtitle">Dán 1 link video hoặc kênh YouTube của bạn.</p>
+
+        <div id="queueInfoPopover" class="info-popover" role="note">
+          Mỗi lượt cần hoàn tất đủ 30 giây xem để ghi nhận hợp lệ. Các kênh đã sẵn sàng sẽ xuất hiện trong Kho sẵn sàng sub.
         </div>
-        <div id="taskList"></div>
+
+        <form id="queueForm" onsubmit="handleEnqueueSubmit(event)">
+          <div class="field-group">
+            <label for="youtubeLinkInput" class="field-label">Link YouTube</label>
+            <input
+              id="youtubeLinkInput"
+              name="youtubeLink"
+              type="url"
+              class="text-input"
+              placeholder="https://youtube.com/..."
+              autocomplete="off"
+            />
+          </div>
+          <button id="enqueueSubmitBtn" type="submit" class="btn-primary-red">
+            Vào hàng chờ
+          </button>
+        </form>
+      </div>
+
+      <!-- 4. Mục "Kho sẵn sàng sub" -->
+      <section aria-labelledby="homeReadyHeading">
+        <div class="section-header-inline">
+          <h2 id="homeReadyHeading" class="card-title">Kho sẵn sàng sub</h2>
+          <a href="#kho-sub" class="link-action" onclick="handleViewAllReady(event)">Xem tất cả</a>
+        </div>
+
+        <div id="homeReadyList" class="compact-list"></div>
+        <div id="homeReadyEmpty" class="empty-state-dashed">
+          Chưa có kênh nào đủ 30 giây xem.
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: KHO SUB (Gộp Kho sẵn sàng sub + Chạy nền đa kênh) -->
+    <section id="view-pool" class="tab-panel" aria-label="Kho Sub">
+      <div class="card section-block">
+        <div class="section-header-inline">
+          <h2 class="card-title">Kho sẵn sàng sub</h2>
+          <span id="poolReadyTotal" class="list-row-meta">0 kênh</span>
+        </div>
+        <div id="poolReadyList" class="compact-list"></div>
+        <div id="poolReadyEmpty" class="empty-state-dashed">
+          Chưa có kênh nào đủ 30 giây xem.
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-title">Lịch sử kênh đã sub (<span id="subbedCount">0</span>)</div>
-        <div id="subbedList" class="muted">Chưa có kênh nào được xác nhận đăng ký.</div>
+        <div class="card-header-row">
+          <h2 class="card-title">Chạy nền đa kênh</h2>
+        </div>
+        <p class="card-subtitle">Quản lý phiên xem chạy nền các kênh đã đủ điều kiện.</p>
+        <div id="multiBgList" class="compact-list"></div>
+        <div id="multiBgEmpty" class="empty-state-dashed">
+          Chưa có kênh nào đang chạy nền.
+        </div>
       </div>
     </section>
 
-    <!-- TAB 2: CHẠY NỀN & GÓI STANDARD -->
-    <section id="tab-bg" class="hidden">
-      <div class="card">
-        <div class="card-title">Chế độ chạy nền &amp; Gói Standard</div>
-        <div id="bgPlanInfo" class="muted"></div>
-        <div class="row" style="margin-top:12px;">
-          <button id="buyStandardBtn" class="warn" onclick="purchaseStandardPlan()">Mua gói Standard</button>
-          <button id="startBgBtn" class="success" onclick="startBackgroundSession()">Bật chạy nền &amp; đếm ngược</button>
-          <button class="danger" onclick="stopBackgroundSession()">Dừng chạy nền</button>
+    <!-- TAB 3: NHIỆM VỤ (Gộp 2 tab con) -->
+    <section id="view-tasks" class="tab-panel" aria-label="Nhiệm vụ">
+      <div class="subtabs" role="tablist" aria-label="Phân loại nhiệm vụ">
+        <button
+          id="subtabAllBtn"
+          type="button"
+          role="tab"
+          class="subtab-btn"
+          aria-selected="true"
+          aria-controls="subpanelAllTasks"
+          onclick="switchTaskSubtab('all')"
+        >
+          Danh sách toàn bộ nhiệm vụ
+        </button>
+        <button
+          id="subtabProgressBtn"
+          type="button"
+          role="tab"
+          class="subtab-btn"
+          aria-selected="false"
+          aria-controls="subpanelProgressTasks"
+          onclick="switchTaskSubtab('progress')"
+        >
+          Danh sách chờ &amp; tiến độ
+        </button>
+      </div>
+
+      <div id="subpanelAllTasks" class="tab-panel is-active" role="tabpanel" aria-labelledby="subtabAllBtn">
+        <div id="allTasksList" class="compact-list"></div>
+        <div id="allTasksEmpty" class="empty-state-dashed">
+          Chưa có nhiệm vụ nào.
+        </div>
+      </div>
+
+      <div id="subpanelProgressTasks" class="tab-panel" role="tabpanel" aria-labelledby="subtabProgressBtn">
+        <div id="progressTasksList" class="compact-list"></div>
+        <div id="progressTasksEmpty" class="empty-state-dashed">
+          Hiện không có nhiệm vụ nào đang chờ hoặc đang chạy tiến độ.
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: HỒ SƠ CÁ NHÂN (GỌN GÀNG, CHUYÊN NGHIỆP) -->
-    <section id="tab-profile" class="hidden">
-      <div class="card">
-        <div class="card-title">Hồ sơ kênh YouTube liên kết</div>
-        <div id="linkedAccountBox" class="muted">Chưa liên kết tài khoản Google / kênh YouTube.</div>
-        <div class="row">
-          <button id="linkGoogleBtn" onclick="openGoogleConsentModal()">Liên kết với Google</button>
-          <button id="logoutGoogleBtn" class="danger hidden" onclick="logoutGoogle()">Đăng xuất</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">Trung tâm chức năng &amp; Tiện ích</div>
-        <button class="profile-menu-btn" onclick="switchTab('tasks')">
-          <span>Kho Sẵn Sàng Sub &amp; Lọc kênh đã sub</span>
-          <span>Mở →</span>
-        </button>
-        <button class="profile-menu-btn" onclick="switchTab('bg')">
-          <span>Cài đặt chạy nền &amp; Gói Standard</span>
-          <span>Mở →</span>
-        </button>
-        <button class="profile-menu-btn" onclick="scanAndCompareSubs()">
-          <span>Kiểm tra &amp; đối chiếu trạng thái đăng ký</span>
-          <span>Chạy ngay</span>
-        </button>
-      </div>
-
-      <!-- KHU VỰC DÀNH CHO SUPERADMIN -->
-      <div class="card">
-        <div class="card-title">Quyền điều hành Superadmin</div>
-        <div class="muted">Chuyển sang vai trò Superadmin để bật/tắt miễn phí chạy nền toàn server và chỉnh giá gói Standard.</div>
-        <div class="row">
-          <select id="roleSelect" onchange="changeRole(this.value)">
-            <option value="member">Thành viên thường</option>
-            <option value="superadmin">Superadmin</option>
-          </select>
-        </div>
-
-        <div id="superadminPanel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-          <div class="row">
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
-              <input type="checkbox" id="freeForAllToggle" onchange="updateSuperadminConfig()" />
-              <span>Miễn phí chạy nền cho toàn server</span>
-            </label>
+    <!-- TAB 4: TÀI KHOẢN (Thông tin gói, email, đăng xuất) -->
+    <section id="view-account" class="tab-panel" aria-label="Tài khoản">
+      <div class="card section-block">
+        <h2 class="card-title" style="margin-bottom: 12px;">Thông tin tài khoản</h2>
+        <div class="compact-list">
+          <div class="list-row">
+            <div>
+              <div class="list-row-meta">Tên hiển thị</div>
+              <div id="accountUsername" class="list-row-title">member01</div>
+            </div>
           </div>
-          <div class="row">
-            <input type="number" id="standardPriceInput" step="1000" min="0" placeholder="Giá gói Standard (VNĐ)" />
-            <button class="success" onclick="updateSuperadminConfig()">Lưu cấu hình</button>
+          <div class="list-row">
+            <div>
+              <div class="list-row-meta">Email</div>
+              <div id="accountEmail" class="list-row-title">Chưa cập nhật email</div>
+            </div>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row-meta">Gói hiện tại</div>
+              <div id="accountPlanDetail" class="list-row-title">Gói 5 kênh</div>
+            </div>
           </div>
         </div>
       </div>
+
+      <button type="button" class="btn-secondary" style="width: 100%;" onclick="handleLogout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Đăng xuất</span>
+      </button>
     </section>
   </main>
 
-  <!-- HỘP THOẠI XÁC NHẬN & CẤP QUYỀN GOOGLE -->
-  <div id="googleModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="card-title">Xác nhận liên kết &amp; cấp quyền Google</div>
-      <p class="muted">
-        Ứng dụng sẽ ghi nhận tên kênh YouTube của bạn để hiển thị trong Hồ sơ và hỗ trợ quản lý nhiệm vụ đăng ký kênh.
-      </p>
-      <div class="row">
-        <input id="googleEmailInput" type="email" placeholder="Email Google (vd: tenban@gmail.com)" />
+  <!-- Sheet thông báo mở từ icon chuông -->
+  <div id="notificationsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="notificationsSheetTitle" onclick="handleBackdropClick(event)">
+    <div class="sheet-panel">
+      <div class="section-header-inline">
+        <h2 id="notificationsSheetTitle" class="card-title">Thông báo</h2>
+        <button type="button" class="icon-btn" aria-label="Đóng thông báo" onclick="closeNotificationsSheet()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
-      <div class="row">
-        <input id="ytChannelNameInput" type="text" placeholder="Tên kênh YouTube (vd: Hào Vlog)" />
-      </div>
-      <div class="row" style="margin-top:14px; justify-content:flex-end;">
-        <button class="secondary" onclick="closeGoogleConsentModal()">Hủy</button>
-        <button class="success" onclick="confirmGoogleLink()">Đồng ý &amp; cấp quyền</button>
+      <div id="notificationsList" class="compact-list"></div>
+      <div id="notificationsEmpty" class="empty-state-dashed">
+        Không có thông báo mới.
       </div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-tasks" onclick="switchTab('tasks')">Kho Sub</button>
-    <button class="nav-btn" id="nav-bg" onclick="switchTab('bg')">Chạy nền</button>
-    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">Hồ sơ</button>
+  <!-- 5. Bottom navigation cố định 4 tab -->
+  <nav class="bottom-nav" aria-label="Điều hướng chính">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item" data-nav="home" aria-current="page" onclick="switchMainTab('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Trang chủ</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="pool" onclick="switchMainTab('pool')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        </svg>
+        <span>Kho Sub</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="tasks" onclick="switchMainTab('tasks')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <line x1="3" y1="6" x2="3.01" y2="6" />
+          <line x1="3" y1="12" x2="3.01" y2="12" />
+          <line x1="3" y1="18" x2="3.01" y2="18" />
+        </svg>
+        <span>Nhiệm vụ</span>
+      </button>
+
+      <button type="button" class="nav-item" data-nav="account" onclick="switchMainTab('account')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21a8 8 0 0 0-16 0" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Tài khoản</span>
+      </button>
+    </div>
   </nav>
 
   <script>
-    const state = {
-      role: localStorage.getItem('ytb_role') || 'member',
-      googleUser: JSON.parse(localStorage.getItem('ytb_google_user') || 'null'),
-      subbedIds: JSON.parse(localStorage.getItem('ytb_subbed_ids') || '[]'),
-      tasks: JSON.parse(localStorage.getItem('ytb_tasks') || JSON.stringify([
-        { id: '@kenh_am_nhac', name: 'Kênh Nhạc Chill', durationSec: 45 },
-        { id: '@hoc_tieng_anh', name: 'Học Tiếng Anh Mỗi Ngày', durationSec: 60 },
-        { id: '@review_cong_nghe', name: 'Review Công Nghệ 24h', durationSec: 30 }
-      ])),
-      bgConfig: JSON.parse(localStorage.getItem('ytb_bg_config') || JSON.stringify({
-        freeForAll: true,
-        priceVnd: 80000
-      })),
-      hasStandardPlan: localStorage.getItem('ytb_has_standard') === 'true',
-      bgSession: JSON.parse(localStorage.getItem('ytb_bg_session') || 'null')
+    // Giữ khung state chuẩn; nếu file gốc đã có biến/hàm tương ứng, nối trực tiếp vào renderUI()
+    const appState = window.appState || {
+      user: {
+        username: "member01",
+        email: "",
+        planChannels: 5,
+        avatarUrl: ""
+      },
+      stats: {
+        subbed: 5,
+        subbedBack: 0,
+        ready: 0
+      },
+      unreadNotifications: 3,
+      notifications: [],
+      readyChannels: [],
+      backgroundChannels: [],
+      allTasks: [],
+      progressTasks: []
     };
 
-    function saveState() {
-      localStorage.setItem('ytb_role', state.role);
-      localStorage.setItem('ytb_google_user', JSON.stringify(state.googleUser));
-      localStorage.setItem('ytb_subbed_ids', JSON.stringify(state.subbedIds));
-      localStorage.setItem('ytb_tasks', JSON.stringify(state.tasks));
-      localStorage.setItem('ytb_bg_config', JSON.stringify(state.bgConfig));
-      localStorage.setItem('ytb_has_standard', String(state.hasStandardPlan));
-      localStorage.setItem('ytb_bg_session', JSON.stringify(state.bgSession));
+    function toggleQueueInfo() {
+      const btn = document.querySelector(".info-trigger");
+      const popover = document.getElementById("queueInfoPopover");
+      if (!btn || !popover) return;
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      popover.classList.toggle("is-open", !expanded);
     }
 
-    function switchTab(tab) {
-      ['tasks', 'bg', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-        const nav = document.getElementById('nav-' + t);
-        if (nav) nav.classList.toggle('active', t === tab);
+    function switchMainTab(tabName) {
+      document.querySelectorAll(".tab-panel[id^='view-']").forEach((panel) => {
+        panel.classList.toggle("is-active", panel.id === "view-" + tabName);
       });
-      renderAll();
+      document.querySelectorAll(".bottom-nav .nav-item").forEach((item) => {
+        if (item.dataset.nav === tabName) {
+          item.setAttribute("aria-current", "page");
+        } else {
+          item.removeAttribute("aria-current");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // 1. Liên kết Google & Hồ sơ
-    function openGoogleConsentModal() {
-      document.getElementById('googleModal').classList.add('open');
-    }
-    function closeGoogleConsentModal() {
-      document.getElementById('googleModal').classList.remove('open');
-    }
-    function confirmGoogleLink() {
-      const email = document.getElementById('googleEmailInput').value.trim() || 'nguoidung@gmail.com';
-      const channelName = document.getElementById('ytChannelNameInput').value.trim() || 'Kênh YouTube Của Tôi';
-      state.googleUser = { email, channelName, linkedAt: new Date().toLocaleString('vi-VN') };
-      saveState();
-      closeGoogleConsentModal();
-      renderAll();
-    }
-    function logoutGoogle() {
-      state.googleUser = null;
-      saveState();
-      renderAll();
+    function switchTaskSubtab(subtabName) {
+      const isAll = subtabName === "all";
+      document.getElementById("subtabAllBtn")?.setAttribute("aria-selected", String(isAll));
+      document.getElementById("subtabProgressBtn")?.setAttribute("aria-selected", String(!isAll));
+      document.getElementById("subpanelAllTasks")?.classList.toggle("is-active", isAll);
+      document.getElementById("subpanelProgressTasks")?.classList.toggle("is-active", !isAll);
     }
 
-    // 2. Loại bỏ kênh đã sub & quét/đối chiếu
-    function normalizeId(val) {
-      return (val || '').trim().toLowerCase();
+    function openNotificationsSheet() {
+      const sheet = document.getElementById("notificationsSheet");
+      if (!sheet) return;
+      sheet.classList.add("is-open");
+      if (typeof window.onOpenNotifications === "function") {
+        window.onOpenNotifications();
+      }
     }
-    function addTask() {
-      const name = document.getElementById('newChannelName').value.trim();
-      const rawId = document.getElementById('newChannelId').value.trim();
-      if (!name || !rawId) return;
-      const id = normalizeId(rawId);
-      if (state.subbedIds.includes(id)) {
-        alert('Kênh này đã nằm trong danh sách đã sub nên tự động không đưa vào nhiệm vụ.');
+
+    function closeNotificationsSheet() {
+      document.getElementById("notificationsSheet")?.classList.remove("is-open");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target && event.target.id === "notificationsSheet") {
+        closeNotificationsSheet();
+      }
+    }
+
+    function handleViewAllReady(event) {
+      event.preventDefault();
+      switchMainTab("pool");
+    }
+
+    function handleEnqueueSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("youtubeLinkInput");
+      const value = input ? input.value.trim() : "";
+      if (!value) return;
+      if (typeof window.enqueueYouTubeLink === "function") {
+        window.enqueueYouTubeLink(value);
+      }
+      if (input) input.value = "";
+    }
+
+    function handleLogout() {
+      if (typeof window.logoutUser === "function") {
+        window.logoutUser();
+      }
+    }
+
+    function renderRows(containerId, emptyId, items, formatter) {
+      const listEl = document.getElementById(containerId);
+      const emptyEl = document.getElementById(emptyId);
+      if (!listEl || !emptyEl) return;
+
+      if (!Array.isArray(items) || items.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.style.display = "block";
         return;
       }
-      if (!state.tasks.some(t => normalizeId(t.id) === id)) {
-        state.tasks.push({ id, name, durationSec: 45 });
-        saveState();
-      }
-      document.getElementById('newChannelName').value = '';
-      document.getElementById('newChannelId').value = '';
-      renderAll();
-    }
-    function markAsSubbed(id) {
-      const norm = normalizeId(id);
-      if (!state.subbedIds.includes(norm)) {
-        state.subbedIds.push(norm);
-      }
-      // Tự động loại bỏ khỏi danh sách nhiệm vụ
-      state.tasks = state.tasks.filter(t => normalizeId(t.id) !== norm);
-      saveState();
-      renderAll();
-    }
-    function scanAndCompareSubs() {
-      // Lọc sạch mọi nhiệm vụ trùng với kênh đã sub
-      const beforeCount = state.tasks.length;
-      state.tasks = state.tasks.filter(t => !state.subbedIds.includes(normalizeId(t.id)));
-      const removed = beforeCount - state.tasks.length;
-      saveState();
-      document.getElementById('scanResultText').textContent =
-        `Đã đối chiếu ${state.subbedIds.length} kênh đã sub • Loại bỏ ${removed} kênh trùng lặp khỏi nhiệm vụ.`;
-      renderAll();
+
+      emptyEl.style.display = "none";
+      listEl.innerHTML = items.map(formatter).join("");
     }
 
-    // 3. Chạy nền, đồng hồ đếm ngược & gói Standard 80k
-    function canUseBackground() {
-      return state.role === 'superadmin' || state.bgConfig.freeForAll || state.hasStandardPlan;
-    }
-    function purchaseStandardPlan() {
-      state.hasStandardPlan = true;
-      saveState();
-      alert(`Đã kích hoạt gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
-      renderAll();
-    }
-    function startBackgroundSession() {
-      if (!canUseBackground()) {
-        alert(`Chức năng chạy nền yêu cầu gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
-        return;
-      }
-      const currentTask = state.tasks[0] || { name: 'Kênh Đang Treo Video', durationSec: 45 };
-      const endTime = Date.now() + currentTask.durationSec * 1000;
-      state.bgSession = {
-        channelName: currentTask.name,
-        endTime,
-        notifiedDone: false
-      };
-      saveState();
-      notifyBackgroundStatus(currentTask.name, 'Đang chạy nền & đếm ngược...');
-      renderAll();
-    }
-    function stopBackgroundSession() {
-      state.bgSession = null;
-      saveState();
-      renderAll();
-    }
-    function notifyBackgroundStatus(title, body) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body });
-      } else if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().then(p => {
-          if (p === 'granted') new Notification(title, { body });
-        });
-      }
-    }
+    function renderUI(nextState) {
+      const s = nextState || appState;
+      const user = s.user || {};
+      const stats = s.stats || {};
 
-    // 4. Superadmin điều khiển
-    function changeRole(role) {
-      state.role = role;
-      saveState();
-      renderAll();
-    }
-    function updateSuperadminConfig() {
-      const freeForAll = document.getElementById('freeForAllToggle').checked;
-      const priceVal = Number(document.getElementById('standardPriceInput').value);
-      state.bgConfig = {
-        freeForAll,
-        priceVnd: Number.isFinite(priceVal) && priceVal >= 0 ? priceVal : 80000
-      };
-      saveState();
-      renderAll();
-    }
+      const nameEl = document.getElementById("headerUsername");
+      const planEl = document.getElementById("headerPlanText");
+      const accNameEl = document.getElementById("accountUsername");
+      const accEmailEl = document.getElementById("accountEmail");
+      const accPlanEl = document.getElementById("accountPlanDetail");
+      const badgeEl = document.getElementById("notificationBadge");
+      const avatarImg = document.getElementById("userAvatarImg");
+      const avatarFallback = document.getElementById("userAvatarFallback");
 
-    function tickCountdown() {
-      const bar = document.getElementById('bgNotifBar');
-      if (!state.bgSession) {
-        bar.classList.remove('active');
-        return;
-      }
-      bar.classList.add('active');
-      const remainingSec = Math.max(0, Math.ceil((state.bgSession.endTime - Date.now()) / 1000));
-      const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
-      const secs = String(remainingSec % 60).padStart(2, '0');
-      document.getElementById('notifChannelName').textContent = `Kênh đang treo: ${state.bgSession.channelName}`;
+      const displayName = user.username || "member01";
+      const planChannels = typeof user.planChannels === "number" ? user.planChannels : 5;
+      const planLabel = user.planLabel || `Gói ${planChannels} kênh`;
 
-      if (remainingSec > 0) {
-        document.getElementById('notifStateText').textContent = 'Đang chạy nền';
-        document.getElementById('notifCountdown').textContent = `Thời gian còn lại: ${mins}:${secs}`;
-      } else {
-        document.getElementById('notifStateText').textContent = 'Đã đủ thời lượng';
-        document.getElementById('notifCountdown').textContent = 'Đã xem đủ thời lượng — sẵn sàng xác nhận sub!';
-        if (!state.bgSession.notifiedDone) {
-          state.bgSession.notifiedDone = true;
-          saveState();
-          notifyBackgroundStatus('Đã xem đủ thời lượng', `Kênh ${state.bgSession.channelName} đã hoàn tất thời gian treo.`);
+      if (nameEl) nameEl.textContent = displayName;
+      if (planEl) planEl.textContent = planLabel;
+      if (accNameEl) accNameEl.textContent = displayName;
+      if (accEmailEl) accEmailEl.textContent = user.email || "Chưa cập nhật email";
+      if (accPlanEl) accPlanEl.textContent = planLabel;
+
+      if (avatarImg && avatarFallback) {
+        if (user.avatarUrl) {
+          avatarImg.src = user.avatarUrl;
+          avatarImg.style.display = "block";
+          avatarFallback.style.display = "none";
+        } else {
+          avatarImg.style.display = "none";
+          avatarFallback.style.display = "block";
         }
       }
-    }
 
-    function renderAll() {
-      // Header & gói Standard
-      const priceStr = state.bgConfig.priceVnd.toLocaleString('vi-VN') + 'đ';
-      const badge = document.getElementById('bgStatusBadge');
-      if (state.bgConfig.freeForAll) {
-        badge.textContent = `Chạy nền: Free toàn server (Standard ${priceStr})`;
-        badge.className = 'badge free';
-      } else {
-        badge.textContent = `Gói Standard: ${priceStr}`;
-        badge.className = 'badge paid';
+      if (badgeEl) {
+        const count = Number(s.unreadNotifications || 0);
+        badgeEl.textContent = String(count);
+        badgeEl.dataset.empty = count > 0 ? "false" : "true";
       }
 
-      document.getElementById('bgPlanInfo').textContent = state.bgConfig.freeForAll
-        ? `Hiện tại chạy nền đang MIỄN PHÍ cho toàn server. Giá niêm yết gói Standard: ${priceStr}.`
-        : `Chạy nền yêu cầu gói Standard (${priceStr}). Trạng thái của bạn: ${state.hasStandardPlan || state.role === 'superadmin' ? 'Đã kích hoạt' : 'Chưa mua'}.`;
+      document.getElementById("statSubbedCount").textContent = String(stats.subbed ?? 0);
+      document.getElementById("statSubbedBackCount").textContent = String(stats.subbedBack ?? 0);
+      document.getElementById("statReadyCount").textContent = String(stats.ready ?? 0);
 
-      // Hồ sơ
-      const accBox = document.getElementById('linkedAccountBox');
-      const logoutBtn = document.getElementById('logoutGoogleBtn');
-      if (state.googleUser) {
-        accBox.innerHTML = `<strong>Kênh YouTube:</strong> ${state.googleUser.channelName}<br/><span>Google: ${state.googleUser.email}</span>`;
-        logoutBtn.classList.remove('hidden');
-      } else {
-        accBox.textContent = 'Chưa liên kết tài khoản Google / kênh YouTube.';
-        logoutBtn.classList.add('hidden');
-      }
+      const readyList = s.readyChannels || [];
+      const poolTotalEl = document.getElementById("poolReadyTotal");
+      if (poolTotalEl) poolTotalEl.textContent = `${readyList.length} kênh`;
 
-      // Superadmin
-      document.getElementById('roleSelect').value = state.role;
-      document.getElementById('superadminPanel').classList.toggle('hidden', state.role !== 'superadmin');
-      document.getElementById('freeForAllToggle').checked = state.bgConfig.freeForAll;
-      document.getElementById('standardPriceInput').value = state.bgConfig.priceVnd;
-
-      // Danh sách nhiệm vụ (đã loại kênh đã sub)
-      const taskListEl = document.getElementById('taskList');
-      const availableTasks = state.tasks.filter(t => !state.subbedIds.includes(normalizeId(t.id)));
-      if (!availableTasks.length) {
-        taskListEl.innerHTML = '<div class="muted" style="margin-top:10px;">Không còn kênh mới nào chưa sub trong kho.</div>';
-      } else {
-        taskListEl.innerHTML = availableTasks.map(t => `
-          <div class="task-item">
-            <div>
-              <div><strong>${t.name}</strong> <span class="muted">(${t.id})</span></div>
-              <div class="muted">Yêu cầu treo: ${t.durationSec}s</div>
-            </div>
-            <div class="row" style="margin-top:0;">
-              <button class="secondary" onclick="startSpecificBackground('${t.name.replace(/'/g, "\\'")}', ${t.durationSec})">Treo</button>
-              <button class="success" onclick="markAsSubbed('${t.id.replace(/'/g, "\\'")}')">Đã sub</button>
-            </div>
+      const defaultRowRenderer = (item) => `
+        <div class="list-row">
+          <div>
+            <div class="list-row-title">${item.title || item.name || "Kênh YouTube"}</div>
+            <div class="list-row-meta">${item.meta || item.status || ""}</div>
           </div>
-        `).join('');
-      }
+        </div>
+      `;
 
-      document.getElementById('subbedCount').textContent = state.subbedIds.length;
-      document.getElementById('subbedList').innerHTML = state.subbedIds.length
-        ? state.subbedIds.map(id => `<span class="badge" style="margin:3px;">${id}</span>`).join(' ')
-        : 'Chưa có kênh nào được xác nhận đăng ký.';
-
-      tickCountdown();
+      renderRows("homeReadyList", "homeReadyEmpty", readyList.slice(0, 3), defaultRowRenderer);
+      renderRows("poolReadyList", "poolReadyEmpty", readyList, defaultRowRenderer);
+      renderRows("multiBgList", "multiBgEmpty", s.backgroundChannels || [], defaultRowRenderer);
+      renderRows("allTasksList", "allTasksEmpty", s.allTasks || [], defaultRowRenderer);
+      renderRows("progressTasksList", "progressTasksEmpty", s.progressTasks || [], defaultRowRenderer);
+      renderRows("notificationsList", "notificationsEmpty", s.notifications || [], defaultRowRenderer);
     }
 
-    function startSpecificBackground(name, durationSec) {
-      if (!canUseBackground()) {
-        alert(`Chức năng chạy nền yêu cầu gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
-        return;
-      }
-      state.bgSession = {
-        channelName: name,
-        endTime: Date.now() + durationSec * 1000,
-        notifiedDone: false
-      };
-      saveState();
-      notifyBackgroundStatus('Đang treo kênh chạy nền', `${name} • ${durationSec}s`);
-      renderAll();
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) tickCountdown();
+    document.addEventListener("DOMContentLoaded", () => {
+      renderUI(appState);
     });
-
-    setInterval(tickCountdown, 1000);
-    renderAll();
   </script>
 </body>
 </html>
