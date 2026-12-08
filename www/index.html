@@ -3,1765 +3,504 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cộng Đồng YouTube - Kho Sẵn Sàng Sub & Chạy Nền Đa Kênh</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <title>YtbTool Community</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #151a23;
-      --card-2: #1c222e;
-      --border: #283142;
-      --text: #f1f5f9;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --red: #ff0033;
-      --red-hover: #d9002b;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --blue: #3b82f6;
-      --purple: #a855f7;
+      --accent: #ef4444;
+      --primary: #3b82f6;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .badge.free { background: rgba(34,197,94,0.18); color: #86efac; }
+    .badge.paid { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+    /* Mini background/notification preview bar */
+    .bg-notif-preview {
+      margin: 12px 16px 0;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 14px; padding: 12px 14px;
+      display: none;
+    }
+    .bg-notif-preview.active { display: block; }
+    .notif-top { display: flex; justify-content: space-between; font-size: 11px; color: #bfdbfe; margin-bottom: 4px; }
+    .notif-channel { font-weight: 700; font-size: 14px; }
+    .notif-timer { font-size: 13px; color: #fef08a; margin-top: 4px; }
+
+    main { padding: 14px 16px; max-width: 720px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    input, select {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 13px; flex: 1; min-width: 150px;
+    }
+    button {
+      border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: #fff; background: var(--primary);
+    }
+    button.secondary { background: #334155; }
+    button.danger { background: #dc2626; }
+    button.success { background: #16a34a; }
+    button.warn { background: #d97706; }
+
+    .task-item {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .profile-menu-btn {
+      width: 100%; justify-content: space-between; display: flex; align-items: center;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 12px 14px; border-radius: 12px; margin-top: 8px; text-align: left;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 18px 14px 80px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 1020px; }
+    /* Modal for Google Consent */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
+    }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px;
+    }
+    .nav-btn {
+      background: transparent; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; padding: 6px; font-size: 12px; border-radius: 10px;
+    }
+    .nav-btn.active { background: rgba(59,130,246,0.16); color: #93c5fd; }
     .hidden { display: none !important; }
-
-    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
-    .btn-primary { background: var(--red); color: #fff; }
-    .btn-primary:hover { background: var(--red-hover); }
-    .btn-secondary { background: #232b3a; color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover { background: #2e384b; }
-    .btn-success { background: var(--green); color: #052e22; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-    .btn-purple { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-
-    .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 24px; max-width: 480px; margin: 28px auto 0; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45); }
-    .auth-badge { display: inline-block; background: rgba(255, 0, 51, 0.14); color: #ff5c7c; border: 1px solid rgba(255, 0, 51, 0.35); padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 12px; }
-    .auth-title { font-size: 1.4rem; margin-bottom: 6px; }
-    .auth-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 18px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card-2); padding: 5px; border-radius: 12px; margin-bottom: 18px; border: 1px solid var(--border); }
-    .tab-btn { padding: 9px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .tab-btn.active { background: var(--red); color: #fff; }
-    .form-group { margin-bottom: 14px; text-align: left; }
-    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
-    .form-group input, .form-group select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0d1118; color: var(--text); font-size: 0.9rem; }
-    .msg-error { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; font-size: 0.84rem; display: none; }
-    .msg-error.show { display: block; }
-    .google-step-box { margin-top: 16px; padding: 15px; border-radius: 14px; background: var(--card-2); border: 1px solid rgba(245, 158, 11, 0.45); }
-    .client-config { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
-    .client-config input { flex: 1; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: #0d1118; color: var(--text); font-size: 0.82rem; }
-
-    .topbar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .user-info { display: flex; align-items: center; gap: 12px; }
-    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--green); background: #232c3d; }
-    .role-pill { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; margin-left: 6px; }
-    .role-super { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
-    .role-admin { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45); }
-    .role-user { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
-
-    .notif-banner { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
-    .notif-item { padding: 8px 10px; border-radius: 8px; background: rgba(11, 14, 20, 0.55); border: 1px solid rgba(255,255,255,0.06); margin-top: 6px; font-size: 0.84rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-
-    .studio-note { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 12px; padding: 11px 14px; margin-bottom: 14px; font-size: 0.83rem; color: #bfdbfe; line-height: 1.5; }
-
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .nav-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem; cursor: pointer; }
-    .nav-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
-    .nav-btn.multi-tab.active { background: var(--purple); border-color: var(--purple); }
-    .nav-btn.vault-tab.active { background: var(--green); color: #052e22; border-color: var(--green); }
-
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-    .card-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; }
-    .card-sub { font-size: 0.88rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .stat-num { font-size: 1.25rem; font-weight: 800; color: #fff; margin-top: 4px; }
-
-    .progress-box { position: sticky; top: 10px; z-index: 25; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 12px 28px rgba(0,0,0,0.42); }
-    .progress-track { width: 100%; height: 15px; background: #202736; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 10px 0; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff0033, #ff6a3d); transition: width 0.3s ease; }
-    .progress-fill.done { background: linear-gradient(90deg, #10b981, #34d399); }
-
-    .package-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
-    .pkg-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer; }
-    .pkg-btn.active { background: var(--green); color: #052e22; border-color: var(--green); }
-
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card-2); padding: 6px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 14px; }
-    .mode-btn { padding: 9px 12px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer; }
-    .mode-btn.active { background: var(--blue); color: #fff; }
-
-    .multi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .task-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .multi-grid .task-item { margin-bottom: 0; }
-    .task-item.completed { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
-    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
-    .pill-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .pill-ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .pill-ext { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
-
-    .player-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #090c12; border-radius: 12px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border); }
-    .player-wrap iframe, .player-wrap > div { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    .btn-sub { background: var(--red); color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; border: none; cursor: pointer; display: inline-block; }
-    .btn-sub:hover { background: var(--red-hover); }
-    .btn-sub.locked { background: #262e3e; color: #64748b; cursor: not-allowed; border: 1px solid var(--border); }
-    .btn-sub.done { background: var(--green); color: #052e22; cursor: default; }
-
-    .member-row { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .mini-bar { width: 150px; height: 9px; background: #10141d; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin-top: 5px; }
-    .mini-fill { height: 100%; background: var(--green); width: 0%; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .inline-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .inline-row input { flex: 1; min-width: 190px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0d1118; color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
-    <div id="authScreen" class="auth-box">
-      <div class="auth-badge">CỘNG ĐỒNG YOUTUBE • KHO SẴN SÀNG SUB</div>
-      <h1 class="auth-title">Đăng Nhập Hoặc Tạo Tài Khoản</h1>
-      <p class="auth-desc">
-        Tạo tài khoản mới để <b>bắt buộc liên kết Google</b> (kênh YouTube của bạn). Các lần sau chỉ cần nhập <b>Tên tài khoản và Mật khẩu</b>.
-      </p>
-
-      <div class="tabs">
-        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Đăng nhập</button>
-        <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Tạo tài khoản</button>
-      </div>
-
-      <div id="loginPanel">
-        <div class="form-group">
-          <label for="loginUser">Tên tài khoản</label>
-          <input type="text" id="loginUser" placeholder="Nhập tên tài khoản" />
-        </div>
-        <div class="form-group">
-          <label for="loginPass">Mật khẩu</label>
-          <input type="password" id="loginPass" placeholder="Nhập mật khẩu" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="handleLogin()">Đăng nhập</button>
-        <div class="msg-error" id="loginErr"></div>
-      </div>
-
-      <div id="registerPanel" class="hidden">
-        <div id="regStep1">
-          <div class="form-group">
-            <label for="regUser">Tên tài khoản mới</label>
-            <input type="text" id="regUser" placeholder="Ví dụ: member_01" />
-          </div>
-          <div class="form-group">
-            <label for="regPass">Mật khẩu</label>
-            <input type="password" id="regPass" placeholder="Tối thiểu 4 ký tự" />
-          </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="handleRegister()">
-            Tạo tài khoản & Liên kết Google
-          </button>
-          <div class="msg-error" id="regErr"></div>
-        </div>
-
-        <div id="regStep2" class="google-step-box hidden">
-          <div style="font-weight:700; color:#fbbf24; margin-bottom:6px;">
-            Bắt buộc xác thực Google cho tài khoản: <span id="pendingUserLabel"></span>
-          </div>
-          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-            Đăng nhập bằng tài khoản Google gắn với kênh YouTube của bạn để hoàn tất kích hoạt.
-          </p>
-          <div id="googleBtnBox" style="display:flex; justify-content:center; margin-bottom:10px;"></div>
-          <button class="btn btn-secondary" style="width:100%;" onclick="quickTestGoogle()">
-            Xác thực Google (Test nhanh)
-          </button>
-          <div class="msg-error" id="googleErr"></div>
-        </div>
-      </div>
-
-      <div class="client-config">
-        <div><strong>Google OAuth Client ID (tùy chọn):</strong></div>
-        <div class="inline-row" style="margin-top:6px;">
-          <input type="text" id="clientIdInput" placeholder="Dán Client ID từ Google Cloud Console..." />
-          <button class="btn btn-secondary btn-sm" onclick="saveClientId()">Lưu</button>
-        </div>
-      </div>
+  <header>
+    <div class="brand">
+      <span>YtbTool Community</span>
+      <span id="bgStatusBadge" class="badge free">Chạy nền: Free toàn server</span>
     </div>
+    <button class="secondary" onclick="switchTab('profile')">Hồ sơ</button>
+  </header>
 
-    <!-- ỨNG DỤNG CHÍNH -->
-    <div id="mainApp" class="hidden">
-      <div class="topbar">
-        <div class="user-info">
-          <img id="topAvatar" class="avatar" src="" alt="Avatar" />
-          <div>
-            <div>
-              <strong id="topUsername">Tài khoản</strong>
-              <span id="topRoleBadge" class="role-pill role-user">Thành viên</span>
-            </div>
-            <div style="font-size:0.8rem; color:var(--muted);" id="topSubInfo">Google: -</div>
-          </div>
+  <!-- Ô hiển thị trạng thái chạy nền & đếm ngược khi xem video -->
+  <div id="bgNotifBar" class="bg-notif-preview">
+    <div class="notif-top">
+      <span>THÔNG BÁO CHẠY NỀN • ĐANG TREO KÊNH</span>
+      <span id="notifStateText">Đang xem</span>
+    </div>
+    <div class="notif-channel" id="notifChannelName">Chưa có kênh đang chạy</div>
+    <div class="notif-timer" id="notifCountdown">Thời gian còn lại: --:--</div>
+  </div>
+
+  <main>
+    <!-- TAB 1: KHO SẴN SÀNG SUB & NHIỆM VỤ -->
+    <section id="tab-tasks">
+      <div class="card">
+        <div class="card-title">Kho Sẵn Sàng Sub</div>
+        <div class="muted">Các kênh đã đăng ký sẽ tự động loại bỏ khỏi danh sách nhiệm vụ để không hiện lại.</div>
+        <div class="row">
+          <input id="newChannelName" placeholder="Tên kênh YouTube (vd: Kênh Học Tiếng Anh)" />
+          <input id="newChannelId" placeholder="ID hoặc @handle kênh (vd: @hocanh123)" />
+          <button onclick="addTask()">+ Thêm vào kho</button>
         </div>
-        <button class="btn btn-secondary btn-sm" onclick="logout()">Đăng xuất</button>
+        <div class="row">
+          <button class="secondary" onclick="scanAndCompareSubs()">Quét &amp; đối chiếu kênh đã sub</button>
+          <span id="scanResultText" class="muted"></span>
+        </div>
+        <div id="taskList"></div>
       </div>
 
-      <div class="notif-banner" id="topNotificationBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <strong style="color:#6ee7b7; font-size:0.9rem;">Thông Báo Tiến Độ Nhận Lại</strong>
-          <span class="pill pill-ok" id="notifSummaryPill">Đã sub: 0 • Đã nhận sub lại: 0</span>
+      <div class="card">
+        <div class="card-title">Lịch sử kênh đã sub (<span id="subbedCount">0</span>)</div>
+        <div id="subbedList" class="muted">Chưa có kênh nào được xác nhận đăng ký.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHẠY NỀN & GÓI STANDARD -->
+    <section id="tab-bg" class="hidden">
+      <div class="card">
+        <div class="card-title">Chế độ chạy nền &amp; Gói Standard</div>
+        <div id="bgPlanInfo" class="muted"></div>
+        <div class="row" style="margin-top:12px;">
+          <button id="buyStandardBtn" class="warn" onclick="purchaseStandardPlan()">Mua gói Standard</button>
+          <button id="startBgBtn" class="success" onclick="startBackgroundSession()">Bật chạy nền &amp; đếm ngược</button>
+          <button class="danger" onclick="stopBackgroundSession()">Dừng chạy nền</button>
         </div>
-        <div id="recentNotificationsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HỒ SƠ CÁ NHÂN (GỌN GÀNG, CHUYÊN NGHIỆP) -->
+    <section id="tab-profile" class="hidden">
+      <div class="card">
+        <div class="card-title">Hồ sơ kênh YouTube liên kết</div>
+        <div id="linkedAccountBox" class="muted">Chưa liên kết tài khoản Google / kênh YouTube.</div>
+        <div class="row">
+          <button id="linkGoogleBtn" onclick="openGoogleConsentModal()">Liên kết với Google</button>
+          <button id="logoutGoogleBtn" class="danger hidden" onclick="logoutGoogle()">Đăng xuất</button>
+        </div>
       </div>
 
-      <div class="nav-tabs">
-        <button class="nav-btn active" id="navHome" onclick="switchSection('home')">Trang chủ & Hàng chờ</button>
-        <button class="nav-btn multi-tab" id="navMulti" onclick="switchSection('multi')">Chạy Nền Đa Kênh (3–5 Kênh)</button>
-        <button class="nav-btn vault-tab" id="navVault" onclick="switchSection('vault')">
-          Kho Sẵn Sàng Sub (<span id="vaultCountBadge">0</span>)
+      <div class="card">
+        <div class="card-title">Trung tâm chức năng &amp; Tiện ích</div>
+        <button class="profile-menu-btn" onclick="switchTab('tasks')">
+          <span>Kho Sẵn Sàng Sub &amp; Lọc kênh đã sub</span>
+          <span>Mở →</span>
         </button>
-        <button class="nav-btn" id="navTasks" onclick="switchSection('tasks')">Danh Sách Toàn Bộ Nhiệm Vụ</button>
-        <button class="nav-btn" id="navProgress" onclick="switchSection('progress')">Danh sách chờ & Tiến độ</button>
-        <button class="nav-btn" id="navNotifs" onclick="switchSection('notifs')">Thông báo (<span id="notifCountTab">0</span>)</button>
-        <button class="nav-btn hidden" id="navAdmin" onclick="switchSection('admin')">Quản trị Admin</button>
+        <button class="profile-menu-btn" onclick="switchTab('bg')">
+          <span>Cài đặt chạy nền &amp; Gói Standard</span>
+          <span>Mở →</span>
+        </button>
+        <button class="profile-menu-btn" onclick="scanAndCompareSubs()">
+          <span>Kiểm tra &amp; đối chiếu trạng thái đăng ký</span>
+          <span>Chạy ngay</span>
+        </button>
       </div>
 
-      <!-- 1. TRANG CHỦ -->
-      <section id="secHome">
-        <div class="card">
-          <div class="card-title">Đăng Ký Danh Sách Chờ (Chỉ 1 Link Video hoặc Kênh YouTube)</div>
-          <p class="card-sub">
-            Gắn <b>1 link video YouTube của kênh bạn</b> (hoặc link kênh YouTube) để vào hàng chờ.
-            Bạn có thể treo xem đủ <b>30 giây thực</b> trước, hệ thống tự gom các kênh đã xem đủ giờ vào <b>Kho Sẵn Sàng Sub</b> để bạn bấm xác nhận tập trung một chỗ.
-          </p>
-
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div style="font-size:0.78rem; color:var(--muted);">Số kênh bạn đã sub</div>
-              <div class="stat-num" id="statGivenCount">0</div>
-            </div>
-            <div class="stat-box">
-              <div style="font-size:0.78rem; color:var(--muted);">Sẵn sàng bấm Sub trong kho</div>
-              <div class="stat-num" id="statVaultCount">0</div>
-            </div>
-            <div class="stat-box">
-              <div style="font-size:0.78rem; color:var(--muted);">Lượt người khác đã sub lại</div>
-              <div class="stat-num" id="statReceivedCount">0</div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Chọn gói số lượng kênh mục tiêu</label>
-            <div class="package-pills" id="homePackagePills"></div>
-          </div>
-
-          <div class="form-group">
-            <label for="mySingleYtLink">Link Video hoặc Kênh YouTube của bạn (chỉ 1 link duy nhất)</label>
-            <div class="inline-row">
-              <input
-                type="text"
-                id="mySingleYtLink"
-                placeholder="Dán 1 link video của kênh (vd: https://www.youtube.com/watch?v=...) hoặc link kênh"
-              />
-              <button class="btn btn-primary" onclick="joinWaitlist()">Gắn link & Vào xem tích lũy</button>
-            </div>
-          </div>
-
-          <div id="myQueueStatus" style="font-size:0.86rem; color:#93c5fd; margin-top:8px;"></div>
-          <div class="msg-error" id="homeErr"></div>
+      <!-- KHU VỰC DÀNH CHO SUPERADMIN -->
+      <div class="card">
+        <div class="card-title">Quyền điều hành Superadmin</div>
+        <div class="muted">Chuyển sang vai trò Superadmin để bật/tắt miễn phí chạy nền toàn server và chỉnh giá gói Standard.</div>
+        <div class="row">
+          <select id="roleSelect" onchange="changeRole(this.value)">
+            <option value="member">Thành viên thường</option>
+            <option value="superadmin">Superadmin</option>
+          </select>
         </div>
 
-        <div class="card">
-          <div class="card-title">Danh Sách Đang Chờ Làm Nhiệm Vụ</div>
-          <div id="waitingQueueList"></div>
-        </div>
-      </section>
-
-      <!-- 2. CHẠY NỀN ĐA KÊNH (3 - 5 KÊNH CÙNG LÚC) -->
-      <section id="secMulti" class="hidden">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
-            <div class="card-title" style="margin:0;">Lưới Chạy Nền Đa Kênh (Tự Chuyển Vào Kho Sau 30s Thực)</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <span class="pill pill-ok" id="multiVaultBadge">Kho sẵn sàng: 0 kênh</span>
-              <button type="button" class="btn btn-success btn-sm" onclick="switchSection('vault')">
-                Mở Kho Sẵn Sàng Sub
-              </button>
-            </div>
-          </div>
-          <p class="card-sub">
-            Bấm <b>Play</b> để chạy nền 3–5 video (đã tắt tiếng sẵn). Ngay khi một video đạt đủ <b>30 giây thực</b>, hệ thống phát tiếng <b>"ting"</b>, tự đưa kênh đó vào <b>Kho Sẵn Sàng Sub</b> và tự nạp kênh mới vào ô đó để bạn treo tiếp mà không bị gián đoạn.
-          </p>
-
-          <div class="form-group">
-            <label>Số lượng kênh hiển thị cùng lúc trên màn hình</label>
-            <div class="package-pills" id="multiSlotPills"></div>
-          </div>
-
-          <div class="studio-note">
-            <strong>Mẹo xem trước – bấm Sub sau:</strong> Cứ để các ô video chạy đủ 30 giây tích lũy vào kho; khi gom đủ vài kênh (ví dụ 5–10 kênh), bấm <b>Mở Kho Sẵn Sàng Sub</b> để xác nhận đăng ký tập trung một lượt.
-          </div>
-
-          <div class="multi-grid" id="multiGridArea"></div>
-        </div>
-      </section>
-
-      <!-- 3. KHO SẴN SÀNG SUB (TỔNG HỢP CÁC KÊNH ĐÃ XEM ĐỦ 30S) -->
-      <section id="secVault" class="hidden">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
-            <div class="card-title" style="margin:0;">Kho Sẵn Sàng Sub (Tổng Hợp Kênh Đã Xem Đủ Giờ)</div>
-            <span class="pill pill-ok" id="vaultHeaderPill">0 kênh đang chờ bấm Sub</span>
-          </div>
-          <p class="card-sub">
-            Tất cả các kênh đã xem đủ <b>30 giây thực</b> đều được gom về đây với nút <b>Subscribe</b> mở sẵn. Bạn có thể bấm lần lượt từng nút để mở cửa sổ xác nhận của YouTube; mỗi lần bấm xong, kênh sẽ tự rời khỏi kho và cộng điểm cho bạn.
-          </p>
-          <div id="vaultListArea"></div>
-        </div>
-      </section>
-
-      <!-- 4. DANH SÁCH TOÀN BỘ NHIỆM VỤ -->
-      <section id="secTasks" class="hidden">
-        <div class="progress-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <div>
-              <strong>Tiến độ nhiệm vụ của bạn</strong>
-              <div style="font-size:0.82rem; color:var(--muted);" id="watchRuleHint">
-                Chế độ: Đồng bộ thời gian phát thực trên trình phát YouTube tối thiểu 30 giây (đủ giờ sẽ tự gom vào Kho Sẵn Sàng Sub)
-              </div>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="pill pill-ok" id="myTaskCounter">0 / 5</span>
-              <button type="button" class="btn btn-success btn-sm" onclick="switchSection('vault')">
-                Kho Sub (<span id="tasksVaultCount">0</span>)
-              </button>
-            </div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="myProgressFill"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-size:0.84rem; color:var(--muted);">
-            <span id="myProgressText">0% hoàn thành</span>
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-              <input type="checkbox" id="toggleWatchReq" checked onchange="onWatchConfigChange()" />
-              Yêu cầu xem thực
-              <input type="number" id="watchSecInput" value="30" min="1" max="300" style="width:62px; padding:4px 6px; border-radius:6px; border:1px solid var(--border); background:#0d1118; color:#fff;" onchange="onWatchConfigChange()" />
-              giây
+        <div id="superadminPanel" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div class="row">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px;">
+              <input type="checkbox" id="freeForAllToggle" onchange="updateSuperadminConfig()" />
+              <span>Miễn phí chạy nền cho toàn server</span>
             </label>
           </div>
-        </div>
-
-        <div id="taskCardsArea"></div>
-      </section>
-
-      <!-- 5. DANH SÁCH CHỜ HOÀN THÀNH & THEO DÕI TIẾN ĐỘ -->
-      <section id="secProgress" class="hidden">
-        <div class="card">
-          <div class="card-title">Danh Sách Chờ Đã Hoàn Thành Nhiệm Vụ</div>
-          <p class="card-sub">Thành viên hoàn thành đủ gói nhiệm vụ sẽ xuất hiện tại đây.</p>
-          <div id="completedQueueList"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Theo Dõi Tiến Độ Tất Cả Thành Viên</div>
-          <div id="allMembersProgressList"></div>
-        </div>
-      </section>
-
-      <!-- 6. THÔNG BÁO -->
-      <section id="secNotifs" class="hidden">
-        <div class="card">
-          <div class="card-title">Lịch Sử Thông Báo Tiến Độ Sub Lại</div>
-          <div id="fullNotificationsList"></div>
-        </div>
-      </section>
-
-      <!-- 7. QUẢN TRỊ ADMIN -->
-      <section id="secAdmin" class="hidden">
-        <div class="card">
-          <div class="card-title">Tạo Nhiệm Vụ Theo Số Lượng Kênh</div>
-          <p class="card-sub">
-            Chọn loại nhiệm vụ <b>Số lượng kênh</b>, sau đó chọn <b>1. Chọn từ danh sách chờ</b> (ưu tiên người đã hoàn thành nhiệm vụ ở đầu danh sách) hoặc <b>2. Admin tự đề xuất</b> (tự tải link kênh và link video).
-          </p>
-
-          <div class="form-group">
-            <label for="adminTaskTypeSelect">Loại nhiệm vụ</label>
-            <select id="adminTaskTypeSelect" onchange="renderAdminTaskBuilder()">
-              <option value="channel_count" selected>Số lượng kênh</option>
-            </select>
-          </div>
-
-          <div class="mode-switch">
-            <button type="button" class="mode-btn active" id="modeQueueBtn" onclick="switchAdminCreateMode('queue')">
-              1. Chọn từ danh sách chờ
-            </button>
-            <button type="button" class="mode-btn" id="modeCustomBtn" onclick="switchAdminCreateMode('custom')">
-              2. Admin tự đề xuất
-            </button>
-          </div>
-
-          <div id="adminModeQueueBox">
-            <div style="font-size:0.86rem; color:#93c5fd; margin-bottom:10px;">
-              Danh sách ưu tiên người <b>đã hoàn thành nhiệm vụ</b> ở trên cùng để bạn gắn link lên bảng nhiệm vụ đủ số lần họ chờ được subscribe.
-            </div>
-            <div id="adminCompletedWaitlist"></div>
-          </div>
-
-          <div id="adminModeCustomBox" class="hidden">
-            <div class="form-group">
-              <label for="adminCustomTitle">Tên hiển thị nhiệm vụ</label>
-              <input type="text" id="adminCustomTitle" placeholder="Ví dụ: Kênh đề xuất của Admin" />
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label for="adminCustomChannelUrl">Link kênh (YouTube / Facebook / Link khác)</label>
-                <input type="text" id="adminCustomChannelUrl" placeholder="https://www.youtube.com/@... hoặc https://facebook.com/..." />
-              </div>
-              <div class="form-group">
-                <label for="adminCustomVideoUrl">Link video YouTube (để đồng bộ thời gian xem thực)</label>
-                <input type="text" id="adminCustomVideoUrl" placeholder="https://www.youtube.com/watch?v=..." />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="adminCustomRepeatCount">Số lượng lượt gắn lên bảng nhiệm vụ</label>
-              <input type="number" id="adminCustomRepeatCount" value="1" min="1" max="100" />
-            </div>
-            <button type="button" class="btn btn-primary" onclick="adminCreateProposedTask()">
-              Đăng nhiệm vụ đề xuất
-            </button>
-          </div>
-
-          <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
-            <div style="font-weight:700; font-size:0.92rem; margin-bottom:10px;">Danh Sách Nhiệm Vụ Đang Hoạt Động Trên Bảng</div>
-            <div id="adminTaskLinksList"></div>
+          <div class="row">
+            <input type="number" id="standardPriceInput" step="1000" min="0" placeholder="Giá gói Standard (VNĐ)" />
+            <button class="success" onclick="updateSuperadminConfig()">Lưu cấu hình</button>
           </div>
         </div>
+      </div>
+    </section>
+  </main>
 
-        <div class="card">
-          <div class="card-title">Cấu Hình Gói Số Lượng Kênh Subscribe (5, 10, 20, 30, 50, 100...)</div>
-          <div class="package-pills" id="adminPackageEditor"></div>
-          <div class="inline-row">
-            <input type="number" id="newPackageNum" min="1" max="500" placeholder="Nhập số kênh mới (ví dụ: 20)" />
-            <button class="btn btn-secondary" onclick="adminAddPackage()">Thêm mốc kênh</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">Quản Lý Tài Khoản, Block & Phân Quyền Admin</div>
-          <p class="card-sub">
-            Mọi Admin có thể <b>Block / Mở khóa</b> tài khoản. Chỉ tài khoản <b>Ngochihao2k6@</b> mới có quyền <b>Bổ nhiệm / Bãi nhiệm Admin</b>.
-          </p>
-          <div id="adminUsersList"></div>
-        </div>
-      </section>
+  <!-- HỘP THOẠI XÁC NHẬN & CẤP QUYỀN GOOGLE -->
+  <div id="googleModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title">Xác nhận liên kết &amp; cấp quyền Google</div>
+      <p class="muted">
+        Ứng dụng sẽ ghi nhận tên kênh YouTube của bạn để hiển thị trong Hồ sơ và hỗ trợ quản lý nhiệm vụ đăng ký kênh.
+      </p>
+      <div class="row">
+        <input id="googleEmailInput" type="email" placeholder="Email Google (vd: tenban@gmail.com)" />
+      </div>
+      <div class="row">
+        <input id="ytChannelNameInput" type="text" placeholder="Tên kênh YouTube (vd: Hào Vlog)" />
+      </div>
+      <div class="row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="secondary" onclick="closeGoogleConsentModal()">Hủy</button>
+        <button class="success" onclick="confirmGoogleLink()">Đồng ý &amp; cấp quyền</button>
+      </div>
     </div>
   </div>
 
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-tasks" onclick="switchTab('tasks')">Kho Sub</button>
+    <button class="nav-btn" id="nav-bg" onclick="switchTab('bg')">Chạy nền</button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">Hồ sơ</button>
+  </nav>
+
   <script>
-    const DB_ACCOUNTS = "yt_comm_db_accounts_v12";
-    const DB_SESSION = "yt_comm_db_session_v12";
-    const DB_ADMIN_LINKS = "yt_comm_db_admin_links_v12";
-    const DB_PACKAGES = "yt_comm_db_packages_v12";
-    const DB_CLIENT_ID = "yt_comm_db_client_id_v12";
+    const state = {
+      role: localStorage.getItem('ytb_role') || 'member',
+      googleUser: JSON.parse(localStorage.getItem('ytb_google_user') || 'null'),
+      subbedIds: JSON.parse(localStorage.getItem('ytb_subbed_ids') || '[]'),
+      tasks: JSON.parse(localStorage.getItem('ytb_tasks') || JSON.stringify([
+        { id: '@kenh_am_nhac', name: 'Kênh Nhạc Chill', durationSec: 45 },
+        { id: '@hoc_tieng_anh', name: 'Học Tiếng Anh Mỗi Ngày', durationSec: 60 },
+        { id: '@review_cong_nghe', name: 'Review Công Nghệ 24h', durationSec: 30 }
+      ])),
+      bgConfig: JSON.parse(localStorage.getItem('ytb_bg_config') || JSON.stringify({
+        freeForAll: true,
+        priceVnd: 80000
+      })),
+      hasStandardPlan: localStorage.getItem('ytb_has_standard') === 'true',
+      bgSession: JSON.parse(localStorage.getItem('ytb_bg_session') || 'null')
+    };
 
-    const SUPER_ADMIN_USER = "Ngochihao2k6@";
-    const SUPER_ADMIN_PASS = "nch0354409368";
-    const FALLBACK_EMBED_VIDEOS = ["aqz-KE-bpKQ", "YE7VzlLtp-4", "LXb3EKWsInQ"];
-    const REQUIRED_REAL_WATCH_SEC = 30;
-    const MAX_CONCURRENT_SLOTS = 5;
-
-    function loadJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
+    function saveState() {
+      localStorage.setItem('ytb_role', state.role);
+      localStorage.setItem('ytb_google_user', JSON.stringify(state.googleUser));
+      localStorage.setItem('ytb_subbed_ids', JSON.stringify(state.subbedIds));
+      localStorage.setItem('ytb_tasks', JSON.stringify(state.tasks));
+      localStorage.setItem('ytb_bg_config', JSON.stringify(state.bgConfig));
+      localStorage.setItem('ytb_has_standard', String(state.hasStandardPlan));
+      localStorage.setItem('ytb_bg_session', JSON.stringify(state.bgSession));
     }
 
-    function saveJSON(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
-
-    function playReadyChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch {}
-    }
-
-    function normalizeAccountRecord(acc) {
-      return {
-        username: acc.username,
-        password: acc.password,
-        role: acc.role || "user",
-        blocked: !!acc.blocked,
-        googleLinked: !!acc.googleLinked,
-        googleProfile: acc.googleProfile || null,
-        queuedLink: acc.queuedLink || "",
-        inQueue: !!acc.inQueue,
-        selectedPackage: acc.selectedPackage || 5,
-        multiSlotCount: Math.min(MAX_CONCURRENT_SLOTS, Math.max(1, acc.multiSlotCount || 3)),
-        readyToSubTasks: Array.isArray(acc.readyToSubTasks) ? acc.readyToSubTasks : [],
-        completedTaskIds: Array.isArray(acc.completedTaskIds) ? acc.completedTaskIds : [],
-        subCreditsEarned: typeof acc.subCreditsEarned === "number" ? acc.subCreditsEarned : 0,
-        receivedSubFrom: Array.isArray(acc.receivedSubFrom) ? acc.receivedSubFrom : [],
-        notifications: Array.isArray(acc.notifications) ? acc.notifications : []
-      };
-    }
-
-    function ensureSeedData() {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (!accounts[SUPER_ADMIN_USER]) {
-        accounts[SUPER_ADMIN_USER] = normalizeAccountRecord({
-          username: SUPER_ADMIN_USER,
-          password: SUPER_ADMIN_PASS,
-          role: "super_admin",
-          googleLinked: true,
-          googleProfile: {
-            name: "Super Admin",
-            email: "superadmin@community.local",
-            picture: "https://www.gstatic.com/images/branding/product/1x/avatar_circle_blue_512dp.png"
-          }
-        });
-        saveJSON(DB_ACCOUNTS, accounts);
-      }
-
-      if (!Array.isArray(loadJSON(DB_PACKAGES, null))) {
-        saveJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100]);
-      }
-
-      if (!Array.isArray(loadJSON(DB_ADMIN_LINKS, null))) {
-        saveJSON(DB_ADMIN_LINKS, [
-          {
-            id: "adm_1",
-            title: "Kênh Mẫu Cộng Đồng #1",
-            channelUrl: "https://www.youtube.com/@BlenderFoundation",
-            videoId: "aqz-KE-bpKQ",
-            isExternal: false,
-            ownerUsername: null
-          },
-          {
-            id: "adm_2",
-            title: "Kênh Mẫu Cộng Đồng #2",
-            channelUrl: "https://www.youtube.com/@YouTube",
-            videoId: "YE7VzlLtp-4",
-            isExternal: false,
-            ownerUsername: null
-          }
-        ]);
-      }
-    }
-
-    ensureSeedData();
-
-    let currentUser = null;
-    let pendingRegUser = null;
-    let adminCreateMode = "queue";
-
-    let realWatchSecondsByTask = {};
-    let lastKnownPlayerTime = {};
-    let chimePlayedForTask = {};
-    let movedToVaultTaskIds = new Set();
-    let players = {};
-    let timers = {};
-    let ytReady = false;
-    let currentRenderedTasks = [];
-
-    function onYouTubeIframeAPIReady() {
-      ytReady = true;
-      if (!document.getElementById("secMulti").classList.contains("hidden")) {
-        renderMultiSection();
-      }
-      if (!document.getElementById("secTasks").classList.contains("hidden")) {
-        renderTasksSection();
-      }
-    }
-
-    function showErr(id, text) {
-      const el = document.getElementById(id);
-      el.textContent = text;
-      el.classList.add("show");
-    }
-
-    function clearErr(id) {
-      const el = document.getElementById(id);
-      el.textContent = "";
-      el.classList.remove("show");
-    }
-
-    function switchAuthTab(tab) {
-      clearErr("loginErr");
-      clearErr("regErr");
-      clearErr("googleErr");
-      const isLogin = tab === "login";
-      document.getElementById("tabLogin").classList.toggle("active", isLogin);
-      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
-      document.getElementById("loginPanel").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerPanel").classList.toggle("hidden", isLogin);
-    }
-
-    function handleLogin() {
-      clearErr("loginErr");
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (!accounts[u] || accounts[u].password !== p) {
-        return showErr("loginErr", "Tên tài khoản hoặc mật khẩu không đúng.");
-      }
-      const acc = normalizeAccountRecord(accounts[u]);
-      if (acc.blocked) return showErr("loginErr", "Tài khoản này đã bị Admin khóa (block).");
-      if (!acc.googleLinked) return showErr("loginErr", "Tài khoản chưa hoàn tất liên kết Google.");
-
-      currentUser = acc;
-      localStorage.setItem(DB_SESSION, u);
-      enterMainApp();
-    }
-
-    function handleRegister() {
-      clearErr("regErr");
-      const u = document.getElementById("regUser").value.trim();
-      const p = document.getElementById("regPass").value;
-      if (u.length < 3) return showErr("regErr", "Tên tài khoản cần ít nhất 3 ký tự.");
-      if (p.length < 4) return showErr("regErr", "Mật khẩu cần ít nhất 4 ký tự.");
-
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (accounts[u] && accounts[u].googleLinked) {
-        return showErr("regErr", "Tên tài khoản đã tồn tại.");
-      }
-
-      accounts[u] = normalizeAccountRecord({
-        username: u,
-        password: p,
-        role: "user",
-        googleLinked: false,
-        selectedPackage: loadJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100])[0] || 5
+    function switchTab(tab) {
+      ['tasks', 'bg', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById('nav-' + t);
+        if (nav) nav.classList.toggle('active', t === tab);
       });
-      saveJSON(DB_ACCOUNTS, accounts);
-      pendingRegUser = u;
-      document.getElementById("pendingUserLabel").textContent = u;
-      document.getElementById("regStep1").classList.add("hidden");
-      document.getElementById("regStep2").classList.remove("hidden");
-      initGoogleButton();
+      renderAll();
     }
 
-    function parseJwt(token) {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
-        atob(base64).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
-      );
-      return JSON.parse(jsonPayload);
+    // 1. Liên kết Google & Hồ sơ
+    function openGoogleConsentModal() {
+      document.getElementById('googleModal').classList.add('open');
+    }
+    function closeGoogleConsentModal() {
+      document.getElementById('googleModal').classList.remove('open');
+    }
+    function confirmGoogleLink() {
+      const email = document.getElementById('googleEmailInput').value.trim() || 'nguoidung@gmail.com';
+      const channelName = document.getElementById('ytChannelNameInput').value.trim() || 'Kênh YouTube Của Tôi';
+      state.googleUser = { email, channelName, linkedAt: new Date().toLocaleString('vi-VN') };
+      saveState();
+      closeGoogleConsentModal();
+      renderAll();
+    }
+    function logoutGoogle() {
+      state.googleUser = null;
+      saveState();
+      renderAll();
     }
 
-    function onGoogleAuth(response) {
-      const data = parseJwt(response.credential);
-      finishGoogleLink({ sub: data.sub, name: data.name, email: data.email, picture: data.picture });
+    // 2. Loại bỏ kênh đã sub & quét/đối chiếu
+    function normalizeId(val) {
+      return (val || '').trim().toLowerCase();
     }
-
-    function quickTestGoogle() {
-      finishGoogleLink({
-        sub: "google_" + Date.now(),
-        name: "Kênh Google " + pendingRegUser,
-        email: pendingRegUser + "@gmail.com",
-        picture: "https://www.gstatic.com/images/branding/product/1x/avatar_circle_blue_512dp.png"
-      });
-    }
-
-    function finishGoogleLink(profile) {
-      if (!pendingRegUser) return showErr("googleErr", "Thiếu thông tin tài khoản mới tạo.");
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const acc = normalizeAccountRecord(accounts[pendingRegUser]);
-      acc.googleLinked = true;
-      acc.googleProfile = profile;
-      accounts[pendingRegUser] = acc;
-      saveJSON(DB_ACCOUNTS, accounts);
-
-      currentUser = acc;
-      pendingRegUser = null;
-      localStorage.setItem(DB_SESSION, acc.username);
-      enterMainApp();
-    }
-
-    function saveClientId() {
-      saveJSON(DB_CLIENT_ID, document.getElementById("clientIdInput").value.trim());
-      initGoogleButton();
-      alert("Đã lưu Client ID.");
-    }
-
-    function initGoogleButton() {
-      const cid = loadJSON(DB_CLIENT_ID, "");
-      document.getElementById("clientIdInput").value = cid;
-      if (!cid || !window.google || !google.accounts) return;
-      google.accounts.id.initialize({ client_id: cid, callback: onGoogleAuth });
-      const box = document.getElementById("googleBtnBox");
-      box.innerHTML = "";
-      google.accounts.id.renderButton(box, { theme: "filled_blue", size: "large", width: 250 });
-    }
-
-    function refreshCurrentUser() {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (currentUser && accounts[currentUser.username]) {
-        currentUser = normalizeAccountRecord(accounts[currentUser.username]);
-        if (currentUser.blocked) {
-          alert("Tài khoản của bạn đã bị Admin khóa.");
-          logout();
-        }
-      }
-    }
-
-    function updateVaultBadges() {
-      refreshCurrentUser();
-      const count = (currentUser.readyToSubTasks || []).length;
-      const b1 = document.getElementById("vaultCountBadge");
-      const b2 = document.getElementById("multiVaultBadge");
-      const b3 = document.getElementById("tasksVaultCount");
-      const b4 = document.getElementById("vaultHeaderPill");
-      const b5 = document.getElementById("statVaultCount");
-      if (b1) b1.textContent = count;
-      if (b2) b2.textContent = `Kho sẵn sàng: ${count} kênh`;
-      if (b3) b3.textContent = count;
-      if (b4) b4.textContent = `${count} kênh đang chờ bấm Sub`;
-      if (b5) b5.textContent = count;
-    }
-
-    function renderNotificationBar() {
-      refreshCurrentUser();
-      updateVaultBadges();
-      const notifs = currentUser.notifications || [];
-      const given = currentUser.subCreditsEarned || 0;
-      const received = (currentUser.receivedSubFrom || []).length;
-
-      document.getElementById("notifCountTab").textContent = notifs.length;
-      document.getElementById("notifSummaryPill").textContent = `Đã sub: ${given} • Đã nhận sub lại: ${received}`;
-
-      const recentBox = document.getElementById("recentNotificationsList");
-      recentBox.innerHTML = "";
-      if (!notifs.length) {
-        recentBox.innerHTML = `<div style="font-size:0.82rem; color:var(--muted); margin-top:6px;">Chưa có thông báo mới. Khi có người subscribe kênh của bạn, thông báo tiến độ sẽ hiện tại đây.</div>`;
-      } else {
-        notifs.slice(0, 3).forEach((n) => {
-          const div = document.createElement("div");
-          div.className = "notif-item";
-          div.innerHTML = `<span>${n.message}</span><span style="color:var(--muted); font-size:0.76rem;">${n.time}</span>`;
-          recentBox.appendChild(div);
-        });
-      }
-
-      const fullBox = document.getElementById("fullNotificationsList");
-      if (fullBox) {
-        fullBox.innerHTML = notifs.length ? "" : `<div style="color:var(--muted); font-size:0.88rem;">Chưa có thông báo nào.</div>`;
-        notifs.forEach((n) => {
-          const div = document.createElement("div");
-          div.className = "member-row";
-          div.innerHTML = `<div><strong>${n.message}</strong><div style="font-size:0.78rem; color:var(--muted);">${n.time}</div></div><span class="pill pill-ok">Tiến độ mới</span>`;
-          fullBox.appendChild(div);
-        });
-      }
-    }
-
-    function enterMainApp() {
-      clearTimersAndPlayers();
-      document.getElementById("authScreen").classList.add("hidden");
-      document.getElementById("mainApp").classList.remove("hidden");
-
-      document.getElementById("topUsername").textContent = currentUser.username;
-      document.getElementById("topAvatar").src =
-        currentUser.googleProfile?.picture ||
-        "https://www.gstatic.com/images/branding/product/1x/avatar_circle_blue_512dp.png";
-      document.getElementById("topSubInfo").textContent =
-        `Google: ${currentUser.googleProfile?.email || "-"} • Gói: ${currentUser.selectedPackage || 5} kênh`;
-
-      const badge = document.getElementById("topRoleBadge");
-      badge.className = "role-pill";
-      if (currentUser.role === "super_admin") {
-        badge.textContent = "Super Admin";
-        badge.classList.add("role-super");
-      } else if (currentUser.role === "admin") {
-        badge.textContent = "Admin";
-        badge.classList.add("role-admin");
-      } else {
-        badge.textContent = "Thành viên";
-        badge.classList.add("role-user");
-      }
-
-      const isAdmin = currentUser.role === "admin" || currentUser.role === "super_admin";
-      document.getElementById("navAdmin").classList.toggle("hidden", !isAdmin);
-
-      renderNotificationBar();
-      switchSection("home");
-    }
-
-    function logout() {
-      clearTimersAndPlayers();
-      currentUser = null;
-      localStorage.removeItem(DB_SESSION);
-      document.getElementById("mainApp").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
-      document.getElementById("regStep1").classList.remove("hidden");
-      document.getElementById("regStep2").classList.add("hidden");
-      switchAuthTab("login");
-    }
-
-    function switchSection(sec) {
-      clearTimersAndPlayers();
-      const map = {
-        home: "secHome",
-        multi: "secMulti",
-        vault: "secVault",
-        tasks: "secTasks",
-        progress: "secProgress",
-        notifs: "secNotifs",
-        admin: "secAdmin"
-      };
-      Object.entries(map).forEach(([key, id]) => {
-        document.getElementById(id).classList.toggle("hidden", key !== sec);
-        const btn = document.getElementById("nav" + key.charAt(0).toUpperCase() + key.slice(1));
-        if (btn) btn.classList.toggle("active", key === sec);
-      });
-
-      renderNotificationBar();
-      if (sec === "home") renderHomeSection();
-      if (sec === "multi") renderMultiSection();
-      if (sec === "vault") renderVaultSection();
-      if (sec === "tasks") renderTasksSection();
-      if (sec === "progress") renderProgressSection();
-      if (sec === "notifs") renderNotificationBar();
-      if (sec === "admin") renderAdminSection();
-    }
-
-    function isYouTubeUrl(url) {
-      try {
-        const u = new URL(url.trim());
-        const h = u.hostname.toLowerCase();
-        return h.includes("youtube.com") || h.includes("youtu.be");
-      } catch {
-        return false;
-      }
-    }
-
-    function extractYouTubeVideoId(url) {
-      try {
-        const u = new URL(url.trim());
-        if (u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0];
-        if (u.searchParams.get("v")) return u.searchParams.get("v");
-        if (u.pathname.includes("/shorts/")) return u.pathname.split("/shorts/")[1].split("/")[0];
-      } catch {}
-      return null;
-    }
-
-    function formatSubscribeUrl(rawUrl) {
-      try {
-        const u = new URL(rawUrl.trim());
-        if (u.hostname.includes("youtube.com") && !u.searchParams.has("sub_confirmation")) {
-          u.searchParams.set("sub_confirmation", "1");
-        }
-        return u.toString();
-      } catch {
-        return rawUrl.trim();
-      }
-    }
-
-    function renderHomeSection() {
-      clearErr("homeErr");
-      const pkgs = loadJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100]);
-      if (!pkgs.includes(currentUser.selectedPackage)) currentUser.selectedPackage = pkgs[0] || 5;
-
-      const given = currentUser.subCreditsEarned || 0;
-      const received = (currentUser.receivedSubFrom || []).length;
-      document.getElementById("statGivenCount").textContent = given;
-      document.getElementById("statVaultCount").textContent = (currentUser.readyToSubTasks || []).length;
-      document.getElementById("statReceivedCount").textContent = `${received} / ${given}`;
-
-      const pillsWrap = document.getElementById("homePackagePills");
-      pillsWrap.innerHTML = "";
-      pkgs.forEach((n) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pkg-btn " + (currentUser.selectedPackage === n ? "active" : "");
-        b.textContent = `${n} kênh`;
-        b.onclick = () => selectUserPackage(n);
-        pillsWrap.appendChild(b);
-      });
-
-      document.getElementById("mySingleYtLink").value = currentUser.queuedLink || "";
-      document.getElementById("myQueueStatus").textContent = currentUser.inQueue
-        ? `Đang chờ với link: ${currentUser.queuedLink} • Đã mở ${given} suất xuất hiện trên nhiệm vụ của người khác.`
-        : "Bạn chưa gắn link YouTube vào danh sách chờ.";
-
-      const accounts = Object.values(loadJSON(DB_ACCOUNTS, {})).map(normalizeAccountRecord);
-      const waiting = accounts.filter((a) => a.inQueue && a.queuedLink);
-      const listEl = document.getElementById("waitingQueueList");
-      listEl.innerHTML = waiting.length
-        ? ""
-        : `<div style="color:var(--muted); font-size:0.88rem;">Chưa có thành viên nào trong danh sách chờ.</div>`;
-
-      waiting.forEach((m, i) => {
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.innerHTML = `
-          <div>
-            <strong>#${i + 1} - ${m.username}</strong>
-            <div style="font-size:0.8rem; color:var(--muted);">${m.queuedLink}</div>
-          </div>
-          <span class="pill pill-warn">Suất phân phối: ${m.subCreditsEarned || 0} • Nhận lại: ${(m.receivedSubFrom || []).length}</span>
-        `;
-        listEl.appendChild(row);
-      });
-    }
-
-    function selectUserPackage(num) {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      accounts[currentUser.username] = normalizeAccountRecord(accounts[currentUser.username]);
-      accounts[currentUser.username].selectedPackage = num;
-      saveJSON(DB_ACCOUNTS, accounts);
-      currentUser = accounts[currentUser.username];
-      renderHomeSection();
-    }
-
-    function joinWaitlist() {
-      clearErr("homeErr");
-      const raw = document.getElementById("mySingleYtLink").value.trim();
-      const parts = raw.split(/\s+/).filter(Boolean);
-      if (parts.length !== 1 || !isYouTubeUrl(raw)) {
-        return showErr("homeErr", "Vui lòng nhập chính xác 1 link YouTube hợp lệ.");
-      }
-
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const acc = normalizeAccountRecord(accounts[currentUser.username]);
-      acc.queuedLink = raw;
-      acc.inQueue = true;
-      accounts[currentUser.username] = acc;
-      saveJSON(DB_ACCOUNTS, accounts);
-      currentUser = acc;
-
-      switchSection("multi");
-    }
-
-    function buildAvailableTaskPool() {
-      const adminLinks = loadJSON(DB_ADMIN_LINKS, []);
-      const accountsMap = loadJSON(DB_ACCOUNTS, {});
-      const allAccounts = Object.values(accountsMap).map(normalizeAccountRecord);
-      const pool = [];
-      let fallbackIdx = 0;
-
-      adminLinks.forEach((item) => {
-        const isYt = isYouTubeUrl(item.channelUrl || item.url || "");
-        const resolvedVid =
-          item.videoId ||
-          extractYouTubeVideoId(item.videoUrl || item.channelUrl || item.url || "") ||
-          (isYt ? FALLBACK_EMBED_VIDEOS[fallbackIdx++ % FALLBACK_EMBED_VIDEOS.length] : null);
-
-        pool.push({
-          id: item.id,
-          ownerUsername: item.ownerUsername || null,
-          title: item.title || "Nhiệm vụ cộng đồng",
-          url: isYt ? formatSubscribeUrl(item.channelUrl || item.url) : (item.channelUrl || item.url),
-          videoId: resolvedVid,
-          sourceLabel: item.ownerUsername ? `Hàng chờ (${item.ownerUsername})` : isYt ? "Admin đề xuất" : "Link ngoài / FB",
-          isExternal: !isYt && !resolvedVid
-        });
-      });
-
-      allAccounts.forEach((other) => {
-        if (other.username === currentUser.username || other.blocked || !other.inQueue || !other.queuedLink) return;
-        const quota = other.subCreditsEarned || 0;
-        const receivedList = other.receivedSubFrom || [];
-        const remaining = quota - receivedList.length;
-        if (remaining > 0 || receivedList.includes(currentUser.username)) {
-          const vid = extractYouTubeVideoId(other.queuedLink) || FALLBACK_EMBED_VIDEOS[fallbackIdx++ % FALLBACK_EMBED_VIDEOS.length];
-          pool.push({
-            id: "auto_member_" + other.username,
-            ownerUsername: other.username,
-            title: `Kênh thành viên: ${other.username}`,
-            url: formatSubscribeUrl(other.queuedLink),
-            videoId: vid,
-            sourceLabel: `Còn ${Math.max(0, remaining)}/${quota} lượt chờ sub`,
-            isExternal: false
-          });
-        }
-      });
-
-      const seeds = [
-        { id: "seed_1", title: "Kênh Khởi Tạo #1", url: "https://www.youtube.com/@BlenderFoundation?sub_confirmation=1", videoId: "aqz-KE-bpKQ", sourceLabel: "Hệ thống", isExternal: false, ownerUsername: null },
-        { id: "seed_2", title: "Kênh Khởi Tạo #2", url: "https://www.youtube.com/@YouTube?sub_confirmation=1", videoId: "YE7VzlLtp-4", sourceLabel: "Hệ thống", isExternal: false, ownerUsername: null },
-        { id: "seed_3", title: "Kênh Khởi Tạo #3", url: "https://www.youtube.com/@Google?sub_confirmation=1", videoId: "LXb3EKWsInQ", sourceLabel: "Hệ thống", isExternal: false, ownerUsername: null }
-      ];
-      let sIdx = 0;
-      while (pool.length < 100) {
-        const s = seeds[sIdx % seeds.length];
-        pool.push({ ...s, id: `${s.id}_${sIdx}` });
-        sIdx++;
-      }
-
-      const pkgLimit = currentUser.selectedPackage || 5;
-      return pool.slice(0, pkgLimit);
-    }
-
-    function moveTaskToVault(task) {
-      if (!task) return;
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const me = normalizeAccountRecord(accounts[currentUser.username]);
-      const doneSet = new Set(me.completedTaskIds || []);
-      const inVault = (me.readyToSubTasks || []).some((x) => x.id === task.id);
-
-      if (!doneSet.has(task.id) && !inVault) {
-        me.readyToSubTasks.push({
-          id: task.id,
-          title: task.title,
-          url: task.url,
-          ownerUsername: task.ownerUsername || null,
-          sourceLabel: task.sourceLabel || "Đã xem đủ giờ"
-        });
-        accounts[me.username] = me;
-        saveJSON(DB_ACCOUNTS, accounts);
-        currentUser = me;
-        updateVaultBadges();
-      }
-    }
-
-    function attachBackgroundSyncedTracker(task, playerInstance, requiredSecFn, onTickCallback, onAutoAdvanceFn) {
-      const taskId = task.id;
-      if (timers[taskId]) clearInterval(timers[taskId]);
-      lastKnownPlayerTime[taskId] = null;
-
-      timers[taskId] = setInterval(() => {
-        if (!playerInstance || typeof playerInstance.getPlayerState !== "function") return;
-        const state = playerInstance.getPlayerState();
-        if (state !== 1) {
-          lastKnownPlayerTime[taskId] = null;
-          return;
-        }
-
-        const nowPos = playerInstance.getCurrentTime();
-        const prevPos = lastKnownPlayerTime[taskId];
-        if (prevPos !== null) {
-          const delta = nowPos - prevPos;
-          if (delta >= 0.2 && delta <= 3.0) {
-            realWatchSecondsByTask[taskId] = (realWatchSecondsByTask[taskId] || 0) + delta;
-            const secInt = Math.floor(realWatchSecondsByTask[taskId]);
-            const targetSec = requiredSecFn();
-
-            if (targetSec > 0 && secInt >= targetSec) {
-              if (!chimePlayedForTask[taskId]) {
-                chimePlayedForTask[taskId] = true;
-                playReadyChime();
-              }
-              moveTaskToVault(task);
-              if (typeof onAutoAdvanceFn === "function" && !movedToVaultTaskIds.has(taskId)) {
-                movedToVaultTaskIds.add(taskId);
-                clearInterval(timers[taskId]);
-                delete timers[taskId];
-                onAutoAdvanceFn();
-                return;
-              }
-            }
-
-            onTickCallback(secInt);
-          }
-        }
-        lastKnownPlayerTime[taskId] = nowPos;
-      }, 1000);
-    }
-
-    function setMultiSlotCount(count) {
-      const clamped = Math.min(MAX_CONCURRENT_SLOTS, Math.max(1, count));
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      accounts[currentUser.username] = normalizeAccountRecord(accounts[currentUser.username]);
-      accounts[currentUser.username].multiSlotCount = clamped;
-      saveJSON(DB_ACCOUNTS, accounts);
-      currentUser = accounts[currentUser.username];
-      renderMultiSection();
-    }
-
-    function renderMultiSection() {
-      clearTimersAndPlayers();
-      updateVaultBadges();
-      const allTasks = buildAvailableTaskPool();
-      currentRenderedTasks = allTasks;
-
-      const doneSet = new Set(currentUser.completedTaskIds || []);
-      const vaultSet = new Set((currentUser.readyToSubTasks || []).map((x) => x.id));
-
-      const slotCount = Math.min(MAX_CONCURRENT_SLOTS, Math.max(1, currentUser.multiSlotCount || 3));
-      const pillsWrap = document.getElementById("multiSlotPills");
-      pillsWrap.innerHTML = "";
-      [3, 4, 5].forEach((n) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pkg-btn " + (slotCount === n ? "active" : "");
-        b.textContent = `${n} kênh cùng lúc`;
-        b.onclick = () => setMultiSlotCount(n);
-        pillsWrap.appendChild(b);
-      });
-
-      const activeTasks = allTasks
-        .filter((t) => !doneSet.has(t.id) && !vaultSet.has(t.id))
-        .slice(0, slotCount);
-
-      const grid = document.getElementById("multiGridArea");
-      grid.innerHTML = "";
-
-      if (!activeTasks.length) {
-        grid.innerHTML = `
-          <div style="color:#6ee7b7; font-weight:700;">
-            Đã xem đủ giờ toàn bộ video khả dụng! Hãy qua tab <b>Kho Sẵn Sàng Sub</b> để bấm Subscribe tập trung.
-          </div>
-        `;
+    function addTask() {
+      const name = document.getElementById('newChannelName').value.trim();
+      const rawId = document.getElementById('newChannelId').value.trim();
+      if (!name || !rawId) return;
+      const id = normalizeId(rawId);
+      if (state.subbedIds.includes(id)) {
+        alert('Kênh này đã nằm trong danh sách đã sub nên tự động không đưa vào nhiệm vụ.');
         return;
       }
-
-      activeTasks.forEach((task, idx) => {
-        const watchedSec = Math.floor(realWatchSecondsByTask[task.id] || 0);
-        const card = document.createElement("div");
-        card.className = "task-item";
-        card.id = "multi_card_" + task.id;
-        card.innerHTML = `
-          <div class="task-top">
-            <div>
-              <strong>Ô #${idx + 1}: ${task.title}</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">${task.sourceLabel}</div>
-            </div>
-            <span class="pill pill-warn" id="multi_pill_${task.id}">
-              ${watchedSec}/${REQUIRED_REAL_WATCH_SEC}s
-            </span>
-          </div>
-          <div class="player-wrap"><div id="multi_yt_${task.id}"></div></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:0.8rem; color:var(--muted);" id="multi_hint_${task.id}">
-              Bấm Play để xem đủ 30s thực -> tự chuyển vào Kho Sub
-            </span>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('vault')">
-              Xem Kho Sub (${(currentUser.readyToSubTasks || []).length})
-            </button>
-          </div>
-        `;
-        grid.appendChild(card);
-
-        if (ytReady && task.videoId) {
-          players[task.id] = new YT.Player("multi_yt_" + task.id, {
-            videoId: task.videoId,
-            playerVars: { rel: 0, modestbranding: 1, mute: 1 },
-            events: {
-              onReady: (ev) => {
-                attachBackgroundSyncedTracker(
-                  task,
-                  ev.target,
-                  () => REQUIRED_REAL_WATCH_SEC,
-                  (sec) => {
-                    const pill = document.getElementById("multi_pill_" + task.id);
-                    if (pill) pill.textContent = `${sec}/${REQUIRED_REAL_WATCH_SEC}s`;
-                  },
-                  () => {
-                    renderMultiSection();
-                  }
-                );
-              }
-            }
-          });
-        }
-      });
+      if (!state.tasks.some(t => normalizeId(t.id) === id)) {
+        state.tasks.push({ id, name, durationSec: 45 });
+        saveState();
+      }
+      document.getElementById('newChannelName').value = '';
+      document.getElementById('newChannelId').value = '';
+      renderAll();
+    }
+    function markAsSubbed(id) {
+      const norm = normalizeId(id);
+      if (!state.subbedIds.includes(norm)) {
+        state.subbedIds.push(norm);
+      }
+      // Tự động loại bỏ khỏi danh sách nhiệm vụ
+      state.tasks = state.tasks.filter(t => normalizeId(t.id) !== norm);
+      saveState();
+      renderAll();
+    }
+    function scanAndCompareSubs() {
+      // Lọc sạch mọi nhiệm vụ trùng với kênh đã sub
+      const beforeCount = state.tasks.length;
+      state.tasks = state.tasks.filter(t => !state.subbedIds.includes(normalizeId(t.id)));
+      const removed = beforeCount - state.tasks.length;
+      saveState();
+      document.getElementById('scanResultText').textContent =
+        `Đã đối chiếu ${state.subbedIds.length} kênh đã sub • Loại bỏ ${removed} kênh trùng lặp khỏi nhiệm vụ.`;
+      renderAll();
     }
 
-    function renderVaultSection() {
-      refreshCurrentUser();
-      updateVaultBadges();
-      const listEl = document.getElementById("vaultListArea");
-      const vaultItems = currentUser.readyToSubTasks || [];
-
-      if (!vaultItems.length) {
-        listEl.innerHTML = `
-          <div style="color:var(--muted); font-size:0.88rem;">
-            Kho Sẵn Sàng Sub hiện đang trống. Hãy sang tab <b>Chạy Nền Đa Kênh</b> hoặc <b>Danh Sách Toàn Bộ Nhiệm Vụ</b> xem video đủ 30 giây thực để tích lũy vào đây.
-          </div>
-        `;
+    // 3. Chạy nền, đồng hồ đếm ngược & gói Standard 80k
+    function canUseBackground() {
+      return state.role === 'superadmin' || state.bgConfig.freeForAll || state.hasStandardPlan;
+    }
+    function purchaseStandardPlan() {
+      state.hasStandardPlan = true;
+      saveState();
+      alert(`Đã kích hoạt gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
+      renderAll();
+    }
+    function startBackgroundSession() {
+      if (!canUseBackground()) {
+        alert(`Chức năng chạy nền yêu cầu gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
         return;
       }
-
-      listEl.innerHTML = "";
-      vaultItems.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.innerHTML = `
-          <div>
-            <strong>#${idx + 1} - ${item.title}</strong>
-            <span class="pill pill-ok" style="margin-left:6px;">Đủ 30s thực</span>
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">${item.sourceLabel || ""}</div>
-          </div>
-          <button type="button" class="btn-sub" onclick="confirmVaultSubscribe('${item.id}')">
-            Subscribe Ngay
-          </button>
-        `;
-        listEl.appendChild(row);
-      });
+      const currentTask = state.tasks[0] || { name: 'Kênh Đang Treo Video', durationSec: 45 };
+      const endTime = Date.now() + currentTask.durationSec * 1000;
+      state.bgSession = {
+        channelName: currentTask.name,
+        endTime,
+        notifiedDone: false
+      };
+      saveState();
+      notifyBackgroundStatus(currentTask.name, 'Đang chạy nền & đếm ngược...');
+      renderAll();
     }
-
-    function confirmVaultSubscribe(taskId) {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const me = normalizeAccountRecord(accounts[currentUser.username]);
-      const targetItem = (me.readyToSubTasks || []).find((x) => x.id === taskId);
-      if (!targetItem) return;
-
-      const w = 520;
-      const h = 640;
-      const left = Math.max(0, Math.round((window.screen.width - w) / 2));
-      const top = Math.max(0, Math.round((window.screen.height - h) / 2));
-      window.open(targetItem.url, "yt_sub_popup", `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
-
-      me.readyToSubTasks = (me.readyToSubTasks || []).filter((x) => x.id !== taskId);
-      const doneSet = new Set(me.completedTaskIds || []);
-      if (!doneSet.has(taskId)) {
-        doneSet.add(taskId);
-        me.completedTaskIds = [...doneSet];
-        me.subCreditsEarned = (me.subCreditsEarned || 0) + 1;
+    function stopBackgroundSession() {
+      state.bgSession = null;
+      saveState();
+      renderAll();
+    }
+    function notifyBackgroundStatus(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body });
+      } else if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(p => {
+          if (p === 'granted') new Notification(title, { body });
+        });
       }
+    }
 
-      if (targetItem.ownerUsername && accounts[targetItem.ownerUsername] && targetItem.ownerUsername !== me.username) {
-        const owner = normalizeAccountRecord(accounts[targetItem.ownerUsername]);
-        if (!owner.receivedSubFrom.includes(me.username)) {
-          owner.receivedSubFrom.push(me.username);
-          const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          owner.notifications.unshift({
-            time: nowStr,
-            message: `${me.username} đã subscribe kênh của bạn! Tiến độ nhận lại: ${owner.receivedSubFrom.length}/${owner.subCreditsEarned || 1}.`
-          });
-          accounts[targetItem.ownerUsername] = owner;
-        }
+    // 4. Superadmin điều khiển
+    function changeRole(role) {
+      state.role = role;
+      saveState();
+      renderAll();
+    }
+    function updateSuperadminConfig() {
+      const freeForAll = document.getElementById('freeForAllToggle').checked;
+      const priceVal = Number(document.getElementById('standardPriceInput').value);
+      state.bgConfig = {
+        freeForAll,
+        priceVnd: Number.isFinite(priceVal) && priceVal >= 0 ? priceVal : 80000
+      };
+      saveState();
+      renderAll();
+    }
+
+    function tickCountdown() {
+      const bar = document.getElementById('bgNotifBar');
+      if (!state.bgSession) {
+        bar.classList.remove('active');
+        return;
       }
+      bar.classList.add('active');
+      const remainingSec = Math.max(0, Math.ceil((state.bgSession.endTime - Date.now()) / 1000));
+      const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+      const secs = String(remainingSec % 60).padStart(2, '0');
+      document.getElementById('notifChannelName').textContent = `Kênh đang treo: ${state.bgSession.channelName}`;
 
-      accounts[me.username] = me;
-      saveJSON(DB_ACCOUNTS, accounts);
-      currentUser = me;
-      renderNotificationBar();
-      renderVaultSection();
-    }
-
-    function getRequiredWatchSec() {
-      const enabled = document.getElementById("toggleWatchReq").checked;
-      if (!enabled) return 0;
-      const v = parseInt(document.getElementById("watchSecInput").value, 10);
-      return isNaN(v) || v < 1 ? REQUIRED_REAL_WATCH_SEC : v;
-    }
-
-    function onWatchConfigChange() {
-      const req = getRequiredWatchSec();
-      document.getElementById("watchRuleHint").textContent =
-        req > 0
-          ? `Chế độ: Đồng bộ thời gian phát thực trên trình phát YouTube tối thiểu ${req} giây (đủ giờ sẽ tự gom vào Kho Sẵn Sàng Sub)`
-          : "Chế độ: Mở khóa ngay không cần đợi giây";
-      currentRenderedTasks.forEach((t) => updateSingleTaskUI(t));
-    }
-
-    function updateSingleTaskUI(t) {
-      const doneSet = new Set(currentUser.completedTaskIds || []);
-      const vaultSet = new Set((currentUser.readyToSubTasks || []).map((x) => x.id));
-      const reqSec = getRequiredWatchSec();
-      const isDone = doneSet.has(t.id);
-      const isInVault = vaultSet.has(t.id);
-      const watched = Math.floor(realWatchSecondsByTask[t.id] || 0);
-      const canUnlock = isDone || isInVault || reqSec === 0 || watched >= reqSec;
-
-      const card = document.getElementById("task_card_" + t.id);
-      const pill = document.getElementById("task_pill_" + t.id);
-      const hint = document.getElementById("task_hint_" + t.id);
-      const btn = document.getElementById("task_btn_" + t.id);
-      if (!card || !pill || !hint || !btn) return;
-
-      card.classList.toggle("completed", isDone || isInVault);
-      const remain = Math.max(0, reqSec - watched);
-
-      if (isDone) {
-        pill.className = "pill pill-ok";
-        pill.textContent = "Hoàn thành (+1)";
-        hint.textContent = "Đã ghi nhận hoàn thành & cộng suất nhận lại cho bạn.";
-        btn.className = "btn-sub done";
-        btn.disabled = true;
-        btn.textContent = "Đã Subscribe ✓";
-      } else if (isInVault) {
-        pill.className = "pill pill-ok";
-        pill.textContent = "Đã vào Kho Sub";
-        hint.textContent = "Video đã xem đủ giờ và nằm trong Kho Sẵn Sàng Sub.";
-        btn.className = "btn btn-success btn-sm";
-        btn.disabled = false;
-        btn.textContent = "Mở Kho Sub";
-        btn.onclick = () => switchSection("vault");
-      } else if (canUnlock) {
-        pill.className = "pill pill-ok";
-        pill.textContent = reqSec > 0 ? `Đã xem đủ ${reqSec}s thực` : "Đã mở khóa";
-        hint.textContent = "Đã mở khóa! Bấm Subscribe ngay hoặc đưa vào Kho Sub.";
-        btn.className = "btn-sub";
-        btn.disabled = false;
-        btn.textContent = t.isExternal ? "Mở Link Nhiệm Vụ" : "Subscribe Kênh Ngay";
-        btn.onclick = () => handleTaskActionClick(t.id);
+      if (remainingSec > 0) {
+        document.getElementById('notifStateText').textContent = 'Đang chạy nền';
+        document.getElementById('notifCountdown').textContent = `Thời gian còn lại: ${mins}:${secs}`;
       } else {
-        pill.className = "pill pill-warn";
-        pill.textContent = `Xem thực: ${watched}/${reqSec}s`;
-        hint.textContent = `Bấm Play video phía trên và xem thêm ${remain} giây thực...`;
-        btn.className = "btn-sub locked";
-        btn.disabled = true;
-        btn.textContent = `Đang khóa (${remain}s)`;
+        document.getElementById('notifStateText').textContent = 'Đã đủ thời lượng';
+        document.getElementById('notifCountdown').textContent = 'Đã xem đủ thời lượng — sẵn sàng xác nhận sub!';
+        if (!state.bgSession.notifiedDone) {
+          state.bgSession.notifiedDone = true;
+          saveState();
+          notifyBackgroundStatus('Đã xem đủ thời lượng', `Kênh ${state.bgSession.channelName} đã hoàn tất thời gian treo.`);
+        }
       }
     }
 
-    function renderTasksSection() {
-      clearTimersAndPlayers();
-      updateVaultBadges();
-      const tasks = buildAvailableTaskPool();
-      currentRenderedTasks = tasks;
-      const area = document.getElementById("taskCardsArea");
-      area.innerHTML = "";
+    function renderAll() {
+      // Header & gói Standard
+      const priceStr = state.bgConfig.priceVnd.toLocaleString('vi-VN') + 'đ';
+      const badge = document.getElementById('bgStatusBadge');
+      if (state.bgConfig.freeForAll) {
+        badge.textContent = `Chạy nền: Free toàn server (Standard ${priceStr})`;
+        badge.className = 'badge free';
+      } else {
+        badge.textContent = `Gói Standard: ${priceStr}`;
+        badge.className = 'badge paid';
+      }
 
-      tasks.forEach((t, idx) => {
-        const card = document.createElement("div");
-        card.className = "task-item";
-        card.id = "task_card_" + t.id;
+      document.getElementById('bgPlanInfo').textContent = state.bgConfig.freeForAll
+        ? `Hiện tại chạy nền đang MIỄN PHÍ cho toàn server. Giá niêm yết gói Standard: ${priceStr}.`
+        : `Chạy nền yêu cầu gói Standard (${priceStr}). Trạng thái của bạn: ${state.hasStandardPlan || state.role === 'superadmin' ? 'Đã kích hoạt' : 'Chưa mua'}.`;
 
-        const mediaHtml = !t.isExternal && t.videoId
-          ? `<div class="player-wrap"><div id="yt_player_${t.id}"></div></div>`
-          : `<div style="padding:12px; background:#0f141e; border-radius:10px; margin-bottom:10px; font-size:0.84rem; color:var(--muted);">Nhiệm vụ liên kết ngoài (bấm đếm giờ bên dưới để mở khóa)</div>`;
+      // Hồ sơ
+      const accBox = document.getElementById('linkedAccountBox');
+      const logoutBtn = document.getElementById('logoutGoogleBtn');
+      if (state.googleUser) {
+        accBox.innerHTML = `<strong>Kênh YouTube:</strong> ${state.googleUser.channelName}<br/><span>Google: ${state.googleUser.email}</span>`;
+        logoutBtn.classList.remove('hidden');
+      } else {
+        accBox.textContent = 'Chưa liên kết tài khoản Google / kênh YouTube.';
+        logoutBtn.classList.add('hidden');
+      }
 
-        card.innerHTML = `
-          <div class="task-top">
+      // Superadmin
+      document.getElementById('roleSelect').value = state.role;
+      document.getElementById('superadminPanel').classList.toggle('hidden', state.role !== 'superadmin');
+      document.getElementById('freeForAllToggle').checked = state.bgConfig.freeForAll;
+      document.getElementById('standardPriceInput').value = state.bgConfig.priceVnd;
+
+      // Danh sách nhiệm vụ (đã loại kênh đã sub)
+      const taskListEl = document.getElementById('taskList');
+      const availableTasks = state.tasks.filter(t => !state.subbedIds.includes(normalizeId(t.id)));
+      if (!availableTasks.length) {
+        taskListEl.innerHTML = '<div class="muted" style="margin-top:10px;">Không còn kênh mới nào chưa sub trong kho.</div>';
+      } else {
+        taskListEl.innerHTML = availableTasks.map(t => `
+          <div class="task-item">
             <div>
-              <strong>#${idx + 1} - ${t.title}</strong>
-              <span class="pill ${t.isExternal ? "pill-ext" : "pill-warn"}" style="margin-left:6px;">${t.sourceLabel}</span>
+              <div><strong>${t.name}</strong> <span class="muted">(${t.id})</span></div>
+              <div class="muted">Yêu cầu treo: ${t.durationSec}s</div>
             </div>
-            <span class="pill pill-warn" id="task_pill_${t.id}">Đang khóa</span>
-          </div>
-          ${mediaHtml}
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span style="font-size:0.84rem; color:var(--muted);" id="task_hint_${t.id}"></span>
-            <button type="button" class="btn-sub locked" id="task_btn_${t.id}" disabled onclick="handleTaskActionClick('${t.id}')">
-              Đang khóa
-            </button>
-          </div>
-        `;
-        area.appendChild(card);
-        updateSingleTaskUI(t);
-
-        if (t.isExternal || !t.videoId) {
-          const box = card.querySelector("div:nth-child(2)");
-          const startBtn = document.createElement("button");
-          startBtn.type = "button";
-          startBtn.className = "btn btn-secondary btn-sm";
-          startBtn.style.marginTop = "8px";
-          startBtn.textContent = "Bắt đầu đếm giờ mở khóa";
-          startBtn.onclick = () => {
-            if (!timers[t.id]) {
-              timers[t.id] = setInterval(() => {
-                realWatchSecondsByTask[t.id] = (realWatchSecondsByTask[t.id] || 0) + 1;
-                if (realWatchSecondsByTask[t.id] >= getRequiredWatchSec()) {
-                  moveTaskToVault(t);
-                  clearInterval(timers[t.id]);
-                  delete timers[t.id];
-                }
-                updateSingleTaskUI(t);
-              }, 1000);
-            }
-          };
-          box.appendChild(startBtn);
-        }
-      });
-
-      updateTaskProgressBar(tasks);
-      if (ytReady) mountYouTubePlayers(tasks);
-    }
-
-    function mountYouTubePlayers(tasks) {
-      tasks.forEach((t) => {
-        if (t.isExternal || !t.videoId) return;
-        const mount = document.getElementById("yt_player_" + t.id);
-        if (!mount) return;
-        players[t.id] = new YT.Player("yt_player_" + t.id, {
-          videoId: t.videoId,
-          playerVars: { rel: 0, modestbranding: 1, mute: 1 },
-          events: {
-            onReady: (ev) => {
-              attachBackgroundSyncedTracker(t, ev.target, getRequiredWatchSec, () => {
-                updateSingleTaskUI(t);
-              });
-            }
-          }
-        });
-      });
-    }
-
-    function handleTaskActionClick(taskId) {
-      const task = currentRenderedTasks.find((x) => x.id === taskId);
-      if (!task) return;
-
-      const reqSec = getRequiredWatchSec();
-      const watched = Math.floor(realWatchSecondsByTask[task.id] || 0);
-      const doneSet = new Set(currentUser.completedTaskIds || []);
-
-      if (!doneSet.has(task.id) && reqSec > 0 && watched < reqSec) {
-        return alert(`Bạn mới xem ${watched}/${reqSec} giây thực. Vui lòng xem đủ ${reqSec} giây để mở khóa!`);
-      }
-
-      const w = 520;
-      const h = 640;
-      const left = Math.max(0, Math.round((window.screen.width - w) / 2));
-      const top = Math.max(0, Math.round((window.screen.height - h) / 2));
-      window.open(task.url, "yt_sub_popup", `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
-
-      completeSingleTask(task.id, task.ownerUsername);
-    }
-
-    function completeSingleTask(taskId, ownerUsername) {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const me = normalizeAccountRecord(accounts[currentUser.username]);
-      me.readyToSubTasks = (me.readyToSubTasks || []).filter((x) => x.id !== taskId);
-      const doneSet = new Set(me.completedTaskIds);
-      const isFirstTime = !doneSet.has(taskId);
-
-      if (isFirstTime) {
-        doneSet.add(taskId);
-        me.completedTaskIds = [...doneSet];
-        me.subCreditsEarned = (me.subCreditsEarned || 0) + 1;
-      }
-
-      if (ownerUsername && accounts[ownerUsername] && ownerUsername !== me.username) {
-        const owner = normalizeAccountRecord(accounts[ownerUsername]);
-        if (!owner.receivedSubFrom.includes(me.username)) {
-          owner.receivedSubFrom.push(me.username);
-          const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          owner.notifications.unshift({
-            time: nowStr,
-            message: `${me.username} đã subscribe kênh của bạn! Tiến độ nhận lại: ${owner.receivedSubFrom.length}/${owner.subCreditsEarned || 1}.`
-          });
-          accounts[ownerUsername] = owner;
-        }
-      }
-
-      accounts[me.username] = me;
-      saveJSON(DB_ACCOUNTS, accounts);
-      currentUser = me;
-      renderNotificationBar();
-
-      const taskObj = currentRenderedTasks.find((x) => x.id === taskId);
-      if (taskObj) updateSingleTaskUI(taskObj);
-      updateTaskProgressBar(currentRenderedTasks);
-    }
-
-    function updateTaskProgressBar(tasks) {
-      if (!tasks || !tasks.length) return;
-      const total = tasks.length || 1;
-      const doneSet = new Set(currentUser.completedTaskIds || []);
-      const validDone = tasks.filter((t) => doneSet.has(t.id)).length;
-      const pct = Math.min(100, Math.round((validDone / total) * 100));
-
-      document.getElementById("myTaskCounter").textContent = `${validDone} / ${total}`;
-      document.getElementById("myProgressText").textContent = `${pct}% hoàn thành`;
-      const fill = document.getElementById("myProgressFill");
-      fill.style.width = pct + "%";
-      fill.classList.toggle("done", validDone >= total);
-    }
-
-    function clearTimersAndPlayers() {
-      Object.values(timers).forEach(clearInterval);
-      timers = {};
-      players = {};
-      lastKnownPlayerTime = {};
-    }
-
-    function renderProgressSection() {
-      const accounts = Object.values(loadJSON(DB_ACCOUNTS, {}))
-        .map(normalizeAccountRecord)
-        .filter((a) => a.username !== SUPER_ADMIN_USER);
-
-      const completedEl = document.getElementById("completedQueueList");
-      const allEl = document.getElementById("allMembersProgressList");
-      completedEl.innerHTML = "";
-      allEl.innerHTML = "";
-
-      const finishedUsers = accounts.filter((a) => a.inQueue && (a.completedTaskIds || []).length >= (a.selectedPackage || 5));
-      completedEl.innerHTML = finishedUsers.length
-        ? ""
-        : `<div style="color:var(--muted); font-size:0.88rem;">Chưa có thành viên nào hoàn thành đủ gói nhiệm vụ.</div>`;
-
-      finishedUsers.forEach((u, idx) => {
-        const d = document.createElement("div");
-        d.className = "member-row";
-        d.innerHTML = `
-          <div>
-            <strong>#${idx + 1} - ${u.username}</strong>
-            <div style="font-size:0.8rem; color:var(--muted);">${u.queuedLink || "Chưa gắn link"}</div>
-          </div>
-          <span class="pill pill-ok">Đã sub: ${u.subCreditsEarned || 0} • Nhận lại: ${(u.receivedSubFrom || []).length}</span>
-        `;
-        completedEl.appendChild(d);
-      });
-
-      accounts.forEach((u) => {
-        const target = u.selectedPackage || 5;
-        const done = Math.min(target, (u.completedTaskIds || []).length);
-        const pct = Math.round((done / target) * 100);
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.innerHTML = `
-          <div>
-            <strong>${u.username}</strong> ${u.blocked ? `<span class="pill pill-warn">Đã bị khóa</span>` : ""}
-            <div style="font-size:0.8rem; color:var(--muted);">
-              Gói: ${target} kênh • Đã sub: <b>${u.subCreditsEarned || 0}</b> • Nhận sub lại: <b>${(u.receivedSubFrom || []).length}</b>
+            <div class="row" style="margin-top:0;">
+              <button class="secondary" onclick="startSpecificBackground('${t.name.replace(/'/g, "\\'")}', ${t.durationSec})">Treo</button>
+              <button class="success" onclick="markAsSubbed('${t.id.replace(/'/g, "\\'")}')">Đã sub</button>
             </div>
           </div>
-          <div>
-            <div style="font-size:0.82rem; font-weight:700; text-align:right;">${done}/${target} (${pct}%)</div>
-            <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;"></div></div>
-          </div>
-        `;
-        allEl.appendChild(row);
-      });
-    }
-
-    function switchAdminCreateMode(mode) {
-      adminCreateMode = mode;
-      document.getElementById("modeQueueBtn").classList.toggle("active", mode === "queue");
-      document.getElementById("modeCustomBtn").classList.toggle("active", mode === "custom");
-      document.getElementById("adminModeQueueBox").classList.toggle("hidden", mode !== "queue");
-      document.getElementById("adminModeCustomBox").classList.toggle("hidden", mode !== "custom");
-      renderAdminTaskBuilder();
-    }
-
-    function renderAdminTaskBuilder() {
-      const accounts = Object.values(loadJSON(DB_ACCOUNTS, {}))
-        .map(normalizeAccountRecord)
-        .filter((a) => a.username !== SUPER_ADMIN_USER && a.inQueue && a.queuedLink);
-
-      const sorted = [...accounts].sort((a, b) => {
-        const aDone = (a.completedTaskIds || []).length >= (a.selectedPackage || 5) ? 1 : 0;
-        const bDone = (b.completedTaskIds || []).length >= (b.selectedPackage || 5) ? 1 : 0;
-        if (bDone !== aDone) return bDone - aDone;
-        return (b.subCreditsEarned || 0) - (a.subCreditsEarned || 0);
-      });
-
-      const queueBox = document.getElementById("adminCompletedWaitlist");
-      queueBox.innerHTML = sorted.length
-        ? ""
-        : `<div style="color:var(--muted); font-size:0.86rem;">Hiện chưa có thành viên nào trong danh sách chờ.</div>`;
-
-      sorted.forEach((u) => {
-        const isCompleted = (u.completedTaskIds || []).length >= (u.selectedPackage || 5);
-        const targetQuota = Math.max(u.subCreditsEarned || 0, (u.completedTaskIds || []).length);
-        const alreadyReceived = (u.receivedSubFrom || []).length;
-        const remainingToSub = Math.max(0, targetQuota - alreadyReceived);
-
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.innerHTML = `
-          <div>
-            <div>
-              <strong>${u.username}</strong>
-              <span class="pill ${isCompleted ? "pill-ok" : "pill-warn"}" style="margin-left:6px;">
-                ${isCompleted ? "Đã hoàn thành nhiệm vụ" : "Đang làm nhiệm vụ"}
-              </span>
-            </div>
-            <div style="font-size:0.82rem; color:#fbbf24; margin-top:4px;">
-              Còn <b>${remainingToSub}</b> lần chờ được subscribe (Đã sub: ${targetQuota} • Đã nhận lại: ${alreadyReceived})
-            </div>
-            <div style="font-size:0.78rem; color:var(--muted);">${u.queuedLink}</div>
-          </div>
-          <div class="inline-row">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="attachQueueUserToBoard('${u.username}', 1)">
-              Gắn 1 lần
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="attachQueueUserToBoard('${u.username}', ${Math.max(1, remainingToSub)})">
-              Gắn đủ ${Math.max(1, remainingToSub)} lần
-            </button>
-          </div>
-        `;
-        queueBox.appendChild(row);
-      });
-    }
-
-    function attachQueueUserToBoard(username, times) {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      const u = accounts[username] ? normalizeAccountRecord(accounts[username]) : null;
-      if (!u || !u.queuedLink) return;
-
-      const list = loadJSON(DB_ADMIN_LINKS, []);
-      const count = Math.max(1, parseInt(times, 10) || 1);
-      for (let i = 0; i < count; i++) {
-        list.unshift({
-          id: `q_${username}_${Date.now()}_${i}`,
-          title: `Kênh ${username} (Lượt ${i + 1}/${count})`,
-          channelUrl: u.queuedLink,
-          videoUrl: u.queuedLink,
-          videoId: extractYouTubeVideoId(u.queuedLink),
-          isExternal: false,
-          ownerUsername: username
-        });
-      }
-      saveJSON(DB_ADMIN_LINKS, list);
-      renderAdminSection();
-    }
-
-    function adminCreateProposedTask() {
-      const title = document.getElementById("adminCustomTitle").value.trim() || "Nhiệm vụ Admin đề xuất";
-      const channelUrl = document.getElementById("adminCustomChannelUrl").value.trim();
-      const videoUrl = document.getElementById("adminCustomVideoUrl").value.trim();
-      const repeat = Math.max(1, parseInt(document.getElementById("adminCustomRepeatCount").value, 10) || 1);
-
-      if (!channelUrl && !videoUrl) {
-        return alert("Vui lòng nhập ít nhất link kênh hoặc link video.");
+        `).join('');
       }
 
-      const mainUrl = channelUrl || videoUrl;
-      const vidId = extractYouTubeVideoId(videoUrl) || extractYouTubeVideoId(mainUrl);
-      const isExt = !isYouTubeUrl(mainUrl) && !vidId;
+      document.getElementById('subbedCount').textContent = state.subbedIds.length;
+      document.getElementById('subbedList').innerHTML = state.subbedIds.length
+        ? state.subbedIds.map(id => `<span class="badge" style="margin:3px;">${id}</span>`).join(' ')
+        : 'Chưa có kênh nào được xác nhận đăng ký.';
 
-      const list = loadJSON(DB_ADMIN_LINKS, []);
-      for (let i = 0; i < repeat; i++) {
-        list.unshift({
-          id: `prop_${Date.now()}_${i}`,
-          title: repeat > 1 ? `${title} (${i + 1}/${repeat})` : title,
-          channelUrl: mainUrl,
-          videoUrl: videoUrl || mainUrl,
-          videoId: vidId,
-          isExternal: isExt,
-          ownerUsername: null
-        });
+      tickCountdown();
+    }
+
+    function startSpecificBackground(name, durationSec) {
+      if (!canUseBackground()) {
+        alert(`Chức năng chạy nền yêu cầu gói Standard (${state.bgConfig.priceVnd.toLocaleString('vi-VN')}đ).`);
+        return;
       }
-      saveJSON(DB_ADMIN_LINKS, list);
-
-      document.getElementById("adminCustomTitle").value = "";
-      document.getElementById("adminCustomChannelUrl").value = "";
-      document.getElementById("adminCustomVideoUrl").value = "";
-      document.getElementById("adminCustomRepeatCount").value = "1";
-      renderAdminSection();
+      state.bgSession = {
+        channelName: name,
+        endTime: Date.now() + durationSec * 1000,
+        notifiedDone: false
+      };
+      saveState();
+      notifyBackgroundStatus('Đang treo kênh chạy nền', `${name} • ${durationSec}s`);
+      renderAll();
     }
 
-    function renderAdminSection() {
-      renderAdminTaskBuilder();
-
-      const adminLinks = loadJSON(DB_ADMIN_LINKS, []);
-      const linksList = document.getElementById("adminTaskLinksList");
-      linksList.innerHTML = adminLinks.length
-        ? ""
-        : `<div style="color:var(--muted); font-size:0.86rem;">Chưa có nhiệm vụ nào trên bảng.</div>`;
-
-      adminLinks.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "member-row";
-        row.innerHTML = `
-          <div>
-            <strong>${item.title}</strong>
-            <span class="pill ${item.isExternal ? "pill-ext" : "pill-warn"}" style="margin-left:6px;">
-              ${item.isExternal ? "Link ngoài/FB" : "YouTube"}
-            </span>
-            <div style="font-size:0.8rem; color:var(--muted);">${item.channelUrl || item.url}</div>
-          </div>
-          <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteLink('${item.id}')">Xóa link</button>
-        `;
-        linksList.appendChild(row);
-      });
-
-      const pkgs = loadJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100]);
-      const pkgEditor = document.getElementById("adminPackageEditor");
-      pkgEditor.innerHTML = "";
-      pkgs.forEach((n) => {
-        const chip = document.createElement("div");
-        chip.className = "pkg-btn";
-        chip.innerHTML = `${n} kênh <span style="margin-left:6px; cursor:pointer; color:#fca5a5;" onclick="adminRemovePackage(${n})">✕</span>`;
-        pkgEditor.appendChild(chip);
-      });
-
-      const accounts = Object.values(loadJSON(DB_ACCOUNTS, {}))
-        .map(normalizeAccountRecord)
-        .filter((a) => a.username !== SUPER_ADMIN_USER);
-
-      const usersList = document.getElementById("adminUsersList");
-      usersList.innerHTML = "";
-      const isSuperAdmin = currentUser.username === SUPER_ADMIN_USER;
-
-      accounts.forEach((u) => {
-        const row = document.createElement("div");
-        row.className = "member-row";
-        const roleBtn = isSuperAdmin
-          ? u.role === "admin"
-            ? `<button type="button" class="btn btn-danger btn-sm" onclick="superAdminToggleRole('${u.username}', 'user')">Bãi nhiệm Admin</button>`
-            : `<button type="button" class="btn btn-purple btn-sm" onclick="superAdminToggleRole('${u.username}', 'admin')">Bổ nhiệm Admin</button>`
-          : "";
-
-        row.innerHTML = `
-          <div>
-            <strong>${u.username}</strong>
-            <span class="role-pill ${u.role === "admin" ? "role-admin" : "role-user"}">${u.role === "admin" ? "Admin" : "Thành viên"}</span>
-            ${u.blocked ? `<span class="pill pill-warn">Đang bị Block</span>` : ""}
-            <div style="font-size:0.8rem; color:var(--muted);">Google: ${u.googleProfile?.email || "-"}</div>
-          </div>
-          <div class="inline-row">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="adminToggleBlock('${u.username}')">
-              ${u.blocked ? "Mở Block" : "Block tài khoản"}
-            </button>
-            ${roleBtn}
-          </div>
-        `;
-        usersList.appendChild(row);
-      });
-    }
-
-    function adminDeleteLink(id) {
-      saveJSON(DB_ADMIN_LINKS, loadJSON(DB_ADMIN_LINKS, []).filter((x) => x.id !== id));
-      renderAdminSection();
-    }
-
-    function adminAddPackage() {
-      const num = parseInt(document.getElementById("newPackageNum").value, 10);
-      if (isNaN(num) || num < 1) return;
-      const pkgs = new Set(loadJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100]));
-      pkgs.add(num);
-      saveJSON(DB_PACKAGES, [...pkgs].sort((a, b) => a - b));
-      document.getElementById("newPackageNum").value = "";
-      renderAdminSection();
-    }
-
-    function adminRemovePackage(num) {
-      const pkgs = loadJSON(DB_PACKAGES, [5, 10, 20, 30, 50, 100]).filter((x) => x !== num);
-      if (!pkgs.length) return alert("Cần giữ lại ít nhất 1 gói kênh.");
-      saveJSON(DB_PACKAGES, pkgs);
-      renderAdminSection();
-    }
-
-    function adminToggleBlock(username) {
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (!accounts[username]) return;
-      accounts[username].blocked = !accounts[username].blocked;
-      saveJSON(DB_ACCOUNTS, accounts);
-      renderAdminSection();
-    }
-
-    function superAdminToggleRole(username, nextRole) {
-      if (currentUser.username !== SUPER_ADMIN_USER) {
-        return alert("Chỉ tài khoản Ngochihao2k6@ mới có quyền bổ nhiệm hoặc bãi nhiệm Admin.");
-      }
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (!accounts[username]) return;
-      accounts[username].role = nextRole;
-      saveJSON(DB_ACCOUNTS, accounts);
-      renderAdminSection();
-    }
-
-    window.addEventListener("load", () => {
-      document.getElementById("clientIdInput").value = loadJSON(DB_CLIENT_ID, "");
-      const savedUser = localStorage.getItem(DB_SESSION);
-      const accounts = loadJSON(DB_ACCOUNTS, {});
-      if (savedUser && accounts[savedUser]) {
-        const acc = normalizeAccountRecord(accounts[savedUser]);
-        if (!acc.blocked && acc.googleLinked) {
-          currentUser = acc;
-          enterMainApp();
-        }
-      }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tickCountdown();
     });
+
+    setInterval(tickCountdown, 1000);
+    renderAll();
   </script>
 </body>
 </html>
